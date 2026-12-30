@@ -3,652 +3,1811 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulador Inverso PAU · Calcula qué nota necesitas</title>
+  <title>Simulador Inverso PAU — Calcula qué nota necesitas o simula examen a examen</title>
+  <meta name="description" content="Busca la nota de corte de tu carrera, calcula qué nota necesitas en la PAU/Selectividad o simula tu nota examen por examen. Gratis, sin registro y con tarjeta descargable." />
+
+  <!-- Open Graph / WhatsApp Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://stepbystep140630.github.io/simulador-pau/" />
+  <meta property="og:title" content="Simulador Inverso PAU — ¿Entras en tu carrera?" />
+  <meta property="og:description" content="Modo Inverso + Calculadora Nota por Nota + Buscador de notas de corte oficiales por carrera y comunidad + Tarjeta descargable para Stories o fondo." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#2563eb" />
+
+  <!-- Favicon inline SVG -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='26' fill='white'%3EPAU%3C/text%3E%3C/svg%3E" />
+
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f4f6fb;
       --card: #ffffff;
+      --card-soft: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --primary-hover: #1d4ed8;
       --green-bg: #ecfdf5;
-      --green-border: #86efac;
-      --green-text: #166534;
-      --amber-bg: #fffbeb;
-      --amber-border: #fcd34d;
-      --amber-text: #92400e;
+      --green-border: #10b981;
+      --green-text: #065f46;
+      --yellow-bg: #fffbeb;
+      --yellow-border: #f59e0b;
+      --yellow-text: #92400e;
+      --orange-bg: #fff7ed;
+      --orange-border: #f97316;
+      --orange-text: #9a3412;
       --red-bg: #fef2f2;
-      --red-border: #fca5a5;
+      --red-border: #ef4444;
       --red-text: #991b1b;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
       --radius: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #131c31;
+      --card-soft: #1b2640;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #263453;
+      --primary: #3b82f6;
+      --primary-soft: #172554;
+      --primary-hover: #60a5fa;
+      --green-bg: #052e22;
+      --green-border: #10b981;
+      --green-text: #6ee7b7;
+      --yellow-bg: #2e2005;
+      --yellow-border: #f59e0b;
+      --yellow-text: #fcd34d;
+      --orange-bg: #331807;
+      --orange-border: #f97316;
+      --orange-text: #fdba74;
+      --red-bg: #330b0e;
+      --red-border: #ef4444;
+      --red-text: #fca5a5;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
 
+    * { box-sizing: border-box; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding: 16px 14px 48px;
       -webkit-font-smoothing: antialiased;
+      padding: 16px 14px 52px;
+      transition: background 0.2s, color 0.2s;
     }
 
-    .app {
-      max-width: 520px;
+    .container {
+      max-width: 700px;
       margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.42rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-v {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+
+    .icon-btn:hover { border-color: var(--primary); }
+    .icon-btn:active { transform: scale(0.97); }
+
+    /* Main 2-Mode Switcher (IMPOSSIBLE TO MISS) */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+    }
+
+    .mode-tab {
+      border: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 11px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      align-items: center;
+      gap: 2px;
     }
 
-    header {
-      padding: 6px 2px 2px;
-      text-align: center;
-    }
-
-    header .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid #bfdbfe;
-      padding: 3px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    header h1 {
-      font-size: 24px;
+    .mode-tab strong {
+      font-size: 0.94rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      color: inherit;
     }
 
-    header p {
-      font-size: 14px;
-      color: var(--muted);
-      margin-top: 4px;
+    .mode-tab span {
+      font-size: 0.74rem;
+      opacity: 0.85;
+      font-weight: 500;
     }
 
+    .mode-tab:hover {
+      background: var(--card-soft);
+      color: var(--text);
+    }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .mode-tab.active span { opacity: 0.92; }
+
+    /* Shared Banner */
+    .shared-banner {
+      display: none;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .shared-banner.show { display: flex; }
+
+    /* Cards */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
 
     .section-title {
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 0.9rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .field {
-      margin-bottom: 16px;
-    }
-
-    .field:last-child {
-      margin-bottom: 0;
-    }
-
-    .field-row {
+      margin: 0 0 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Career Search Box */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    #careerSearch {
+      width: 100%;
+      padding: 11px 36px 11px 38px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    #careerSearch:focus {
+      border-color: var(--primary);
+      background: var(--card);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 6px;
+      display: none;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+      max-height: 290px;
+      overflow-y: auto;
+      z-index: 80;
+      display: none;
+    }
+
+    .search-results.open { display: block; }
+
+    .search-item {
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 11px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--primary-soft); }
+
+    .search-item-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: block;
+    }
+
+    .search-item-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .search-item-cut {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Official Cutoffs Visible Panel */
+    .cutoff-finder-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin: 12px 0 16px;
+    }
+
+    .cutoff-finder-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .cutoff-finder-head strong {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .cutoff-finder-head span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .cutoff-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    @media (max-width: 500px) {
+      .cutoff-actions { grid-template-columns: 1fr; }
+    }
+
+    .ext-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      text-align: center;
+      transition: border-color 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .ext-link-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .ext-link-btn.primary-link {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .ext-link-btn.primary-link:hover {
+      background: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .ccaa-info-line {
+      margin-top: 8px;
+      font-size: 0.77rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Presets */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .chip-margin {
+      border-style: dashed;
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .chip-margin.active {
+      border-style: solid;
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Input rows */
+    .field { margin-bottom: 16px; }
+    .field:last-child { margin-bottom: 0; }
+
+    .field-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 6px;
     }
 
     .field-label {
-      font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 0.95rem;
     }
 
-    .field-hint {
-      font-size: 12px;
+    .field-sub {
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
-    .num-input {
-      width: 96px;
-      padding: 8px 10px;
-      font-size: 18px;
-      font-weight: 700;
-      text-align: center;
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
+    input[type="number"], input[type="text"], select {
+      background: var(--card-soft);
       color: var(--text);
-      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
       outline: none;
-      transition: border-color 0.15s, background 0.15s;
     }
 
-    .num-input:focus {
-      border-color: var(--accent);
-      background: #fff;
+    input[type="number"] {
+      width: 92px;
+      text-align: center;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    input[type="number"]:focus, input[type="text"]:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
 
     input[type="range"] {
       width: 100%;
-      height: 6px;
-      appearance: none;
-      -webkit-appearance: none;
-      background: #cbd5e1;
-      border-radius: 999px;
-      outline: none;
+      height: 8px;
+      accent-color: var(--primary);
       cursor: pointer;
+      margin: 8px 0;
     }
 
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 3px solid #fff;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
     }
 
-    input[type="range"]::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 3px solid #fff;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
-    }
-
-    .weights-grid {
+    /* Segmented controls */
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .weight-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
+    @media (max-width: 500px) {
+      .grid-2 { grid-template-columns: 1fr; }
     }
 
-    .weight-box span {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .seg {
+    .seg-group {
       display: flex;
-      gap: 4px;
-      background: #e2e8f0;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 3px;
-      border-radius: 9px;
+      gap: 3px;
     }
 
-    .seg button {
+    .seg-btn {
       flex: 1;
       border: none;
       background: transparent;
-      color: #334155;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 4px;
-      border-radius: 7px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 9px 6px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+      transition: all 0.15s;
     }
 
-    .seg button.active {
-      background: #fff;
-      color: var(--accent);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    .seg-btn.active {
+      background: var(--primary);
+      color: #ffffff;
     }
 
-    /* Veredicto (semáforo) */
-    .verdict {
-      border-radius: 14px;
-      padding: 14px 16px;
-      border: 1.5px solid var(--border);
-      margin-bottom: 14px;
-    }
-
-    .verdict.green {
-      background: var(--green-bg);
-      border-color: var(--green-border);
-      color: var(--green-text);
-    }
-
-    .verdict.amber {
-      background: var(--amber-bg);
-      border-color: var(--amber-border);
-      color: var(--amber-text);
-    }
-
-    .verdict.red {
-      background: var(--red-bg);
-      border-color: var(--red-border);
-      color: var(--red-text);
-    }
-
-    .verdict-head {
+    /* Toggle Switch */
+    .toggle-row {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 800;
-      margin-bottom: 4px;
+      gap: 12px;
+      padding: 11px 13px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 12px;
+      cursor: pointer;
     }
 
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+    .toggle-text strong {
+      display: block;
+      font-size: 0.88rem;
+    }
+
+    .toggle-text span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
       flex-shrink: 0;
     }
 
-    .green .dot { background: #16a34a; }
-    .amber .dot { background: #d97706; }
-    .red .dot { background: #dc2626; }
+    .switch input { opacity: 0; width: 0; height: 0; }
 
-    .verdict p {
-      font-size: 13.5px;
+    .slider-round {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 999px;
+      transition: 0.2s;
     }
 
-    .paths {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .slider-round::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: 0.2s;
     }
 
-    .path-card {
-      background: #f8fafc;
+    .switch input:checked + .slider-round { background: var(--primary); }
+    .switch input:checked + .slider-round::before { transform: translateX(20px); }
+
+    /* Collapsibles */
+    details {
+      margin-top: 10px;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 14px;
-    }
-
-    .path-card .tag {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      margin-bottom: 3px;
-    }
-
-    .path-card .big {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 2px;
-    }
-
-    .path-card .desc {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Simulador interactivo */
-    .sim-output {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      border: 1px solid #bfdbfe;
-    }
-
-    .sim-metrics {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .metric-box {
-      background: #fff;
-      border: 1px solid #dbeafe;
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
-
-    .metric-box .label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    .metric-box .value {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--text);
-      margin-top: 2px;
-    }
-
-    .metric-box .value.bad {
-      color: #dc2626;
-    }
-
-    .metric-box .value.good {
-      color: #16a34a;
-    }
-
-    .sim-msg {
-      font-size: 13.5px;
-      color: #1e3a8a;
-      font-weight: 500;
-    }
-
-    .bar-wrap {
-      margin-top: 12px;
-    }
-
-    .bar-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-
-    .bar-track {
-      position: relative;
-      height: 12px;
-      background: #e2e8f0;
-      border-radius: 999px;
+      background: var(--card-soft);
       overflow: hidden;
     }
 
-    .bar-na {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      background: #2563eb;
-      transition: width 0.15s;
-    }
-
-    .bar-spec {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      background: #60a5fa;
-      transition: left 0.15s, width 0.15s;
-    }
-
-    .bar-target {
-      position: absolute;
-      top: -2px;
-      bottom: -2px;
-      width: 3px;
-      background: #0f172a;
-      border-radius: 2px;
-    }
-
-    /* Truco de estudio */
-    .tip-box {
-      background: #f8fafc;
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      color: #1e293b;
-      margin-top: 14px;
-    }
-
-    .tip-box strong {
-      color: var(--text);
-    }
-
-    /* Botón compartir */
-    .share-btn {
-      width: 100%;
-      margin-top: 14px;
-      border: none;
-      background: var(--text);
-      color: #fff;
-      font-size: 14.5px;
-      font-weight: 700;
-      padding: 13px 16px;
-      border-radius: 12px;
+    summary {
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: transform 0.08s, opacity 0.15s;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--primary);
+      user-select: none;
     }
 
-    .share-btn:active {
-      transform: scale(0.985);
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "▾"; font-size: 0.9rem; transition: transform 0.2s; }
+    details[open] summary::after { transform: rotate(180deg); }
+
+    .details-body {
+      padding: 12px 13px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
     }
 
-    .share-btn.copied {
-      background: #16a34a;
+    /* Verdict Box */
+    .verdict {
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 2px solid var(--border);
+      margin-bottom: 14px;
+      transition: all 0.2s;
     }
 
-    .footnote {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--muted);
+    .verdict.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+    .verdict.yellow { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow-text); }
+    .verdict.orange { background: var(--orange-bg); border-color: var(--orange-border); color: var(--orange-text); }
+    .verdict.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); }
+
+    .verdict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .verdict-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.55);
     }
 
-    @media (max-width: 380px) {
-      .weights-grid {
-        grid-template-columns: 1fr;
-      }
-      .num-input {
-        width: 84px;
-        font-size: 16px;
-      }
+    [data-theme="dark"] .verdict-badge { background: rgba(0, 0, 0, 0.28); }
+
+    .verdict-main {
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 8px 0 4px;
+      line-height: 1.08;
+    }
+
+    .verdict-desc {
+      margin: 0;
+      font-size: 0.93rem;
+      font-weight: 500;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    [data-theme="dark"] .metric-box { background: rgba(0, 0, 0, 0.25); }
+
+    .metric-box small {
+      display: block;
+      font-size: 0.72rem;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .metric-box strong {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    /* Stress Test Bar */
+    .stress-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed currentColor;
+    }
+
+    .stress-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: block;
+      opacity: 0.9;
+    }
+
+    .stress-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stress-btn {
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 0.85;
+    }
+
+    .stress-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+      opacity: 1;
+    }
+
+    /* Advice Box */
+    .advice-box {
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
+    .advice-box strong { color: var(--primary); }
+    .advice-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .advice-box li { margin-bottom: 4px; }
+
+    /* ================= MODO NOTA POR NOTA (GRANDE Y CLARO) ================= */
+    .exam-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .exam-card:last-child { margin-bottom: 0; }
+
+    .exam-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .exam-title {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .exam-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .exam-num-input {
+      width: 86px !important;
+      font-size: 1.12rem !important;
+      font-weight: 800 !important;
+      padding: 9px 8px !important;
+      background: var(--card) !important;
+      border: 2px solid var(--border) !important;
+    }
+
+    .exam-num-input:focus {
+      border-color: var(--primary) !important;
+    }
+
+    .exam-slider {
+      height: 10px !important;
+      margin: 10px 0 2px !important;
+    }
+
+    .exam-spec-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pts-pill {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .pts-pill.zero {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .summary-strip-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-strip-item small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .summary-strip-item strong {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    @media (max-width: 520px) {
+      .summary-strip { grid-template-columns: 1fr; }
+    }
+
+    .fg-subtotal-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    /* Unequal Simulator */
+    .e2-result {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      font-size: 0.92rem;
+    }
+
+    .e2-result.ok { border-color: var(--green-border); background: var(--green-bg); color: var(--green-text); }
+    .e2-result.warn { border-color: var(--yellow-border); background: var(--yellow-bg); color: var(--yellow-text); }
+    .e2-result.bad { border-color: var(--red-border); background: var(--red-bg); color: var(--red-text); }
+
+    .e2-big {
+      font-size: 1.32rem;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .mini-warn {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--red-border);
+    }
+
+    .linked-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--primary);
+    }
+
+    /* Buttons */
+    .plan-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary, .btn-accent {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; flex: 1; min-width: 150px; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #ffffff; width: 100%; }
+    .btn-accent:hover { opacity: 0.94; }
+    .btn-secondary { background: var(--card-soft); color: var(--text); border: 1px solid var(--border); flex: 1; min-width: 150px; }
+    .btn-secondary:hover { border-color: var(--primary); }
+    .btn-primary:active, .btn-secondary:active, .btn-accent:active { transform: scale(0.98); }
+
+    /* Compare Grid */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .plan-card {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.84rem;
+    }
+
+    .plan-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .plan-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .plan-stat:last-child { border-bottom: none; }
+
+    .pill-mini {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .pill-green { background: var(--green-bg); color: var(--green-text); }
+    .pill-yellow { background: var(--yellow-bg); color: var(--yellow-text); }
+    .pill-orange { background: var(--orange-bg); color: var(--orange-text); }
+    .pill-red { background: var(--red-bg); color: var(--red-text); }
+
+    /* Bachillerato Estimator Row */
+    .subject-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .subject-row label { font-size: 0.86rem; font-weight: 600; }
+    .subject-val { font-weight: 800; font-size: 0.92rem; color: var(--primary); min-width: 42px; text-align: right; }
+    .subject-row input[type="range"] { grid-column: 1 / -1; margin: 0; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-header h3 { margin: 0; font-size: 1.05rem; }
+
+    .preview-wrap {
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    #cardPreviewImg {
+      max-width: 100%;
+      max-height: 46vh;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+      display: block;
+    }
+
+    .modal-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+      margin: 0 0 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      transition: transform 0.25s ease;
+      z-index: 1100;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .rules-list { margin: 0; padding-left: 18px; font-size: 0.86rem; color: var(--text); }
+    .rules-list li { margin-bottom: 7px; }
+
+    .hidden { display: none !important; }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 20px;
     }
   </style>
 </head>
 <body>
-  <main class="app">
+  <div class="container">
     <header>
-      <div class="badge">Versión 1.0 · Gratis</div>
-      <h1>Simulador Inverso PAU</h1>
-      <p>Pon tu nota objetivo y descubre exactamente qué necesitas sacar</p>
+      <div class="brand">
+        <h1>Simulador Inverso PAU <span class="badge-v">v2.2</span></h1>
+        <p>Averigua qué nota necesitas o calcula tu PAU examen por examen.</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeBtn" type="button" title="Cambiar modo oscuro/claro">🌙</button>
+        <button class="icon-btn" id="resetBtn" type="button" title="Reiniciar todos los datos">↺ Reiniciar</button>
+      </div>
     </header>
 
-    <!-- BLOQUE A: TUS DATOS -->
-    <section class="card" aria-label="Tus datos">
-      <div class="section-title">1. Tus datos</div>
-
-      <div class="field">
-        <div class="field-row">
-          <div>
-            <label class="field-label" for="objInput">Nota de corte objetivo</label>
-            <div class="field-hint">Entre 5,000 y 14,000</div>
-          </div>
-          <input id="objInput" class="num-input" type="text" inputmode="decimal" value="11,850" />
-        </div>
-        <input id="objRange" type="range" min="5" max="14" step="0.05" value="11.85" />
-      </div>
-
-      <div class="field">
-        <div class="field-row">
-          <div>
-            <label class="field-label" for="nmbInput">Media de Bachillerato</label>
-            <div class="field-hint">Real o estimada (5,00 – 10,00)</div>
-          </div>
-          <input id="nmbInput" class="num-input" type="text" inputmode="decimal" value="8,20" />
-        </div>
-        <input id="nmbRange" type="range" min="5" max="10" step="0.05" value="8.20" />
-      </div>
-
-      <div class="field">
-        <div class="field-label" style="margin-bottom: 8px;">Ponderación de tus 2 específicas</div>
-        <div class="weights-grid">
-          <div class="weight-box">
-            <span>Específica 1</span>
-            <div class="seg" id="w1Group">
-              <button type="button" data-val="0.2" class="active">0,2</button>
-              <button type="button" data-val="0.1">0,1</button>
-              <button type="button" data-val="0">No</button>
-            </div>
-          </div>
-          <div class="weight-box">
-            <span>Específica 2</span>
-            <div class="seg" id="w2Group">
-              <button type="button" data-val="0.2" class="active">0,2</button>
-              <button type="button" data-val="0.1">0,1</button>
-              <button type="button" data-val="0">No</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="field">
-        <div class="field-label" style="margin-bottom: 8px;">Exámenes en Fase General</div>
-        <div class="seg" id="examsGroup">
-          <button type="button" data-val="4" class="active">4 exámenes (sin lengua cooficial)</button>
-          <button type="button" data-val="5">5 exámenes (con cooficial)</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- BLOQUE B: VEREDICTO INMEDIATO -->
-    <section class="card" aria-label="Tu veredicto">
-      <div class="section-title">2. Tu veredicto</div>
-
-      <div id="verdictBox" class="verdict green">
-        <div class="verdict-head">
-          <span class="dot"></span>
-          <span id="verdictTitle">Alcanzable</span>
-        </div>
-        <p id="verdictText"></p>
-      </div>
-
-      <div class="paths" id="pathsContainer"></div>
-    </section>
-
-    <!-- BLOQUE C: MODO SIMULADOR -->
-    <section class="card" aria-label="Modo simulador">
-      <div class="section-title">3. Modo simulador</div>
-
-      <div class="field" style="margin-bottom: 0;">
-        <div class="field-row">
-          <div>
-            <label class="field-label" for="simRange">Si en la Fase General saco...</label>
-            <div class="field-hint">Mueve la barra para probar escenarios</div>
-          </div>
-          <strong id="simCfgLabel" style="font-size: 20px; color: var(--accent);">7,50</strong>
-        </div>
-        <input id="simRange" type="range" min="4" max="10" step="0.05" value="7.50" />
-      </div>
-
-      <div class="sim-output">
-        <div class="sim-metrics">
-          <div class="metric-box">
-            <div class="label">Nota acceso (/10)</div>
-            <div class="value" id="simNaVal">7,92</div>
-          </div>
-          <div class="metric-box">
-            <div class="label">En específicas</div>
-            <div class="value" id="simSpecVal">9,83</div>
-          </div>
-        </div>
-        <div class="sim-msg" id="simMsg"></div>
-
-        <div class="bar-wrap">
-          <div class="bar-labels">
-            <span>0</span>
-            <span id="barTargetLabel">Objetivo: 11,85</span>
-            <span>14</span>
-          </div>
-          <div class="bar-track" title="Comparativa hasta 14 puntos">
-            <div class="bar-na" id="barNa"></div>
-            <div class="bar-spec" id="barSpec"></div>
-            <div class="bar-target" id="barTarget"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="tip-box" id="tipBox"></div>
-
-      <button type="button" class="share-btn" id="shareBtn">
-        Compartir mi objetivo
+    <!-- SELECTOR PRINCIPAL DE MODO (SIEMPRE VISIBLE ARRIBA) -->
+    <nav class="mode-switcher" aria-label="Modo de cálculo">
+      <button type="button" class="mode-tab active" id="tabInverso" data-mode="inverso">
+        <strong>🎯 Modo Inverso</strong>
+        <span>¿Qué nota necesito?</span>
       </button>
+      <button type="button" class="mode-tab" id="tabNotas" data-mode="notas">
+        <strong>📝 Nota por nota</strong>
+        <span>Examen por examen</span>
+      </button>
+    </nav>
+
+    <div class="shared-banner" id="sharedBanner">
+      <span>🔗 Estás viendo un objetivo compartido. Puedes mover cualquier dato para ajustarlo al tuyo.</span>
+      <button class="icon-btn" id="closeBannerBtn" type="button">OK</button>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- VISTA 1: MODO INVERSO                                      -->
+    <!-- ========================================================== -->
+    <div id="viewInverso">
+      <!-- BLOQUE 1: BUSCADOR DE CARRERA, NOTAS DE CORTE Y BACHILLERATO -->
+      <section class="card">
+        <div class="section-title">
+          <span>1. Tu carrera, nota de corte y Bachillerato</span>
+          <span id="careerTag" style="color: var(--primary); text-transform: none; font-weight: 700;"></span>
+        </div>
+
+        <!-- Buscador integrado de carreras -->
+        <div class="search-wrap">
+          <div class="search-input-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="careerSearch" placeholder="Busca tu carrera (Medicina, Derecho, Psicología, Informática...)" autocomplete="off" />
+            <button type="button" class="clear-search-btn" id="clearSearchBtn" aria-label="Limpiar búsqueda">✕</button>
+          </div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <!-- Presets rápidos + margen -->
+        <div class="chips" id="presetChips">
+          <button class="chip" type="button" data-val="13.20" data-name="Medicina">Medicina ~13,2</button>
+          <button class="chip" type="button" data-val="12.10" data-name="Enfermería">Enfermería ~12,1</button>
+          <button class="chip" type="button" data-val="11.40" data-name="Ingeniería Informática">Informática ~11,4</button>
+          <button class="chip" type="button" data-val="10.80" data-name="Psicología">Psicología ~10,8</button>
+          <button class="chip" type="button" data-val="9.80" data-name="Derecho">Derecho ~9,8</button>
+          <button class="chip" type="button" data-val="9.50" data-name="ADE">ADE ~9,5</button>
+          <button class="chip chip-margin" type="button" id="marginBtn">+0,25 margen</button>
+        </div>
+
+        <!-- PANEL SIEMPRE VISIBLE: DÓNDE MIRAR LA NOTA DE CORTE OFICIAL -->
+        <div class="cutoff-finder-box">
+          <div class="cutoff-finder-head">
+            <strong>🏛️ Mirar la nota de corte exacta de tu universidad</strong>
+            <span>Fuentes oficiales por comunidad</span>
+          </div>
+
+          <select id="ccaaSelect" aria-label="Selecciona tu Comunidad Autónoma">
+            <option value="">🌍 Todas las universidades de España (elige tu comunidad para afinar)</option>
+            <option value="andalucia">Andalucía (Distrito Único Andaluz · 4 ex.)</option>
+            <option value="aragon">Aragón (Universidad de Zaragoza · 4 ex.)</option>
+            <option value="asturias">Asturias (Universidad de Oviedo · 4 ex.)</option>
+            <option value="baleares">Illes Balears (UIB · 5 ex. cooficial)</option>
+            <option value="canarias">Canarias (ULL / ULPGC · 4 ex.)</option>
+            <option value="cantabria">Cantabria (Universidad de Cantabria · 4 ex.)</option>
+            <option value="clm">Castilla-La Mancha (UCLM · 4 ex.)</option>
+            <option value="cyl">Castilla y León (Distrito Único CyL · 4 ex.)</option>
+            <option value="cataluna">Cataluña (Canal Universitats · 5 ex. cooficial)</option>
+            <option value="valencia">Comunidad Valenciana (GVA · 5 ex. cooficial)</option>
+            <option value="extremadura">Extremadura (UEx · 4 ex.)</option>
+            <option value="galicia">Galicia (CIUG · 5 ex. cooficial)</option>
+            <option value="rioja">La Rioja (Universidad de La Rioja · 4 ex.)</option>
+            <option value="madrid">Comunidad de Madrid (Univ. Públicas · 4 ex.)</option>
+            <option value="murcia">Región de Murcia (UM / UPCT · 4 ex.)</option>
+            <option value="navarra">Navarra (UPNA · 4 o 5 ex.)</option>
+            <option value="paisvasco">País Vasco (UPV/EHU · 5 ex. cooficial)</option>
+          </select>
+
+          <div class="cutoff-actions">
+            <a id="qeduLink" class="ext-link-btn primary-link" href="https://siiu.universidades.gob.es/QEDU/" target="_blank" rel="noopener noreferrer">
+              🏛️ Buscador Oficial QEDU ↗
+            </a>
+            <a id="ccaaCutoffsLink" class="ext-link-btn" href="https://www.google.com/search?q=notas+de+corte+oficiales+universidades+publicas+Espana" target="_blank" rel="noopener noreferrer">
+              📊 Ver corte de tu carrera ↗
+            </a>
+          </div>
+          <div style="margin-top:8px;">
+            <a id="ccaaWeightsLink" class="ext-link-btn" style="width:100%;" href="https://www.google.com/search?q=tabla+ponderaciones+PAU+Espana" target="_blank" rel="noopener noreferrer">
+              ⚖️ Ver tabla oficial de ponderaciones (0,1 / 0,2) ↗
+            </a>
+          </div>
+
+          <div class="ccaa-info-line">
+            <span id="ccaaInfoText">QEDU es el buscador oficial del Ministerio con todas las notas de corte y plazas de España.</span>
+            <span id="careerWeightHint" style="color:var(--primary); font-weight:700;"></span>
+          </div>
+        </div>
+
+        <!-- Nota de corte objetivo -->
+        <div class="field">
+          <div class="field-header">
+            <div>
+              <div class="field-label">Nota de corte objetivo</div>
+              <div class="field-sub" id="marginHint">Sobre 14,000 puntos</div>
+            </div>
+            <input type="number" id="targetNum" min="5" max="14" step="0.01" inputmode="decimal" value="11.85" />
+          </div>
+          <input type="range" id="targetRange" min="5" max="14" step="0.05" value="11.85" />
+          <div class="range-ticks"><span>5,00</span><span>9,50</span><span>14,00</span></div>
+        </div>
+
+        <!-- Media de Bachillerato -->
+        <div class="field">
+          <div class="field-header">
+            <div>
+              <div class="field-label">Media de Bachillerato (60%)</div>
+              <div class="field-sub" id="nmbContrib">Te aporta ya 4,920 puntos fijos</div>
+            </div>
+            <input type="number" id="nmbNum" min="5" max="10" step="0.01" inputmode="decimal" value="8.20" />
+          </div>
+          <input type="range" id="nmbRange" min="5" max="10" step="0.05" value="8.20" />
+          <div class="range-ticks"><span>5,00</span><span>7,50</span><span>10,00</span></div>
+
+          <details id="bachDetails">
+            <summary>No sé mi media exacta (calcular con 1º + estimación de 2º)</summary>
+            <div class="details-body">
+              <div class="subject-row">
+                <label for="bach1Range">Media de 1º de Bachillerato</label>
+                <span class="subject-val" id="bach1Val">8,00</span>
+                <input type="range" id="bach1Range" min="5" max="10" step="0.05" value="8.00" />
+              </div>
+              <div class="subject-row" style="margin-bottom: 4px;">
+                <label for="bach2Range">Estimación de 2º de Bachillerato</label>
+                <span class="subject-val" id="bach2Val">8,40</span>
+                <input type="range" id="bach2Range" min="5" max="10" step="0.05" value="8.40" />
+              </div>
+              <div style="font-size: 0.78rem; color: var(--muted);">
+                Media combinada (50% / 50%): <strong id="bachCalcOut">8,20</strong> — se aplica automáticamente arriba.
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- BLOQUE 2: CONFIGURACIÓN DE EXÁMENES -->
+      <section class="card">
+        <div class="section-title"><span>2. Tus exámenes y ponderaciones</span></div>
+
+        <div class="field">
+          <div class="field-header">
+            <div class="field-label">Exámenes en Fase General</div>
+            <span class="field-sub" id="fgWeightHint">Cada examen pesa +0,10 pts</span>
+          </div>
+          <div class="seg-group" id="examsGroup">
+            <button class="seg-btn active" type="button" data-exams="4">4 exámenes</button>
+            <button class="seg-btn" type="button" data-exams="5">5 exámenes (cooficial)</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 14px;">
+          <div>
+            <div class="field-label" style="margin-bottom: 6px; font-size: 0.88rem;">Ponderación Específica 1</div>
+            <div class="seg-group" id="weightAGroup">
+              <button class="seg-btn" type="button" data-a="0">0,0</button>
+              <button class="seg-btn" type="button" data-a="0.1">0,1</button>
+              <button class="seg-btn active" type="button" data-a="0.2">0,2</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom: 6px; font-size: 0.88rem;">Ponderación Específica 2</div>
+            <div class="seg-group" id="weightBGroup">
+              <button class="seg-btn" type="button" data-b="0">0,0</button>
+              <button class="seg-btn" type="button" data-b="0.1">0,1</button>
+              <button class="seg-btn active" type="button" data-b="0.2">0,2</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="toggle-row" for="troncalToggle">
+          <div class="toggle-text">
+            <strong>Mi troncal de modalidad también pondera</strong>
+            <span>Ej. Mates II, Latín o Dibujo cuentan en Fase General y como Específica 1 si sacas ≥ 5,0.</span>
+          </div>
+          <div class="switch">
+            <input type="checkbox" id="troncalToggle" />
+            <span class="slider-round"></span>
+          </div>
+        </label>
+      </section>
+
+      <!-- BLOQUE 3: VEREDICTO PRINCIPAL + RED DE SEGURIDAD -->
+      <section class="verdict yellow" id="verdictCard">
+        <div class="verdict-top">
+          <span class="verdict-badge" id="verdictBadge">Exigente pero alcanzable</span>
+          <span style="font-size: 0.82rem; font-weight: 700;" id="targetDisplay">Objetivo: 11,850</span>
+        </div>
+        <div class="verdict-main" id="verdictMain">8,66</div>
+        <p class="verdict-desc" id="verdictDesc">Nota media necesaria en Fase General y Específicas para llegar exacto.</p>
+
+        <div class="metrics-row">
+          <div class="metric-box">
+            <small>Tu techo máximo</small>
+            <strong id="metricCeiling">12,920</strong>
+          </div>
+          <div class="metric-box">
+            <small>Margen hasta techo</small>
+            <strong id="metricBuffer">+1,070</strong>
+          </div>
+          <div class="metric-box">
+            <small>Faltan en la PAU</small>
+            <strong id="metricNeededPts">6,930</strong>
+          </div>
+        </div>
+
+        <div class="stress-bar">
+          <span class="stress-label">🛡️ Red de seguridad — ¿Qué pasa si falla un examen?</span>
+          <div class="stress-btns" id="stressGroup">
+            <button type="button" class="stress-btn active" data-stress="normal">Escenario normal</button>
+            <button type="button" class="stress-btn" data-stress="failE2">Si pincho Específica 2 (&lt; 5)</button>
+            <button type="button" class="stress-btn" data-stress="dropFG">Si bajo 1 pt en Fase General</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAJA DE ESTRATEGIA / ROI -->
+      <div class="advice-box" id="adviceBox"></div>
+
+      <!-- BLOQUE 4: ESPECÍFICAS DESIGUALES + ACCESO DIRECTO A NOTA POR NOTA -->
+      <section class="card">
+        <div class="section-title">
+          <span>3. Reparte notas (una fuerte y otra floja)</span>
+          <button type="button" class="chip" id="syncBalancedBtn" style="padding: 4px 9px; font-size: 0.74rem;">Igualar a media</button>
+        </div>
+        <p style="margin: 0 0 12px; font-size: 0.84rem; color: var(--muted);">
+          Fija tu nota esperada en Fase General y en tu Específica fuerte para saber el mínimo exacto que necesitas en la Específica 2.
+        </p>
+
+        <div class="field">
+          <div class="field-header">
+            <span class="field-label" style="font-size: 0.9rem;">Tu nota esperada en Fase General</span>
+            <strong id="simFgVal" style="color: var(--primary); font-size: 1rem;">8,66</strong>
+          </div>
+          <input type="range" id="simFgRange" min="4" max="10" step="0.05" value="8.66" />
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <span class="field-label" style="font-size: 0.9rem;">
+              Tu nota en Específica 1 (<span id="simALabel">×0,2</span>)
+              <span class="linked-tag" id="e1LinkedTag" style="display:none;">Vinculada a Troncal</span>
+            </span>
+            <strong id="simE1Val" style="color: var(--primary); font-size: 1rem;">9,00</strong>
+          </div>
+          <input type="range" id="simE1Range" min="0" max="10" step="0.05" value="9.00" />
+          <div class="mini-warn" id="e1Warn" style="display:none;">⚠️ Por debajo de 5,00 la Específica 1 suma 0,00 puntos.</div>
+        </div>
+
+        <div class="e2-result" id="e2ResultBox">
+          <span class="e2-big" id="e2Big">Necesitas un 8,33 en Específica 2</span>
+          <span id="e2Sub">Con eso alcanzarías exacto tu objetivo.</span>
+        </div>
+
+        <div style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="jumpToNotasBtn" style="width:100%;">
+            📝 ¿Prefieres meter cada asignatura por separado? Ir a Nota por nota →
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- VISTA 2: MODO NOTA POR NOTA (GRANDE, COMODO Y CLARO)       -->
+    <!-- ========================================================== -->
+    <div id="viewNotas" class="hidden">
+      <!-- Resultado total PAU en grande -->
+      <section class="verdict green" id="notasVerdictCard">
+        <div class="verdict-top">
+          <span class="verdict-badge" id="notasVerdictBadge">¡ENTRAS!</span>
+          <span style="font-size: 0.84rem; font-weight: 700;" id="notasTargetBadge">Objetivo: 11,850</span>
+        </div>
+        <div class="verdict-main" id="notasTotalMain">12,050 <span style="font-size: 1.15rem; font-weight: 700; opacity: 0.8;">/ 14</span></div>
+        <p class="verdict-desc" id="notasVerdictDesc">Superas tu nota de corte en +0,200 puntos.</p>
+
+        <div class="metrics-row">
+          <div class="metric-box">
+            <small>Bachillerato (60%)</small>
+            <strong id="notasBachPts">4,920</strong>
+          </div>
+          <div class="metric-box">
+            <small>Fase General (40%)</small>
+            <strong id="notasFgPts">3,150</strong>
+          </div>
+          <div class="metric-box">
+            <small>Específicas</small>
+            <strong id="notasSpecPts">+3,400</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Resumen rápido editable de Bachillerato + Objetivo -->
+      <section class="card">
+        <div class="section-title">
+          <span>Tus datos base</span>
+          <button type="button" class="chip" id="fillNeededNotasBtn" style="padding: 5px 10px;">✨ Rellenar con lo mínimo para entrar</button>
+        </div>
+        <div class="summary-strip">
+          <div class="summary-strip-item">
+            <div>
+              <small>Nota de corte objetivo</small>
+              <strong id="notasCareerLabel" style="font-size:0.84rem; color:var(--primary);">Objetivo actual</strong>
+            </div>
+            <input type="number" id="notasTargetNum" class="exam-num-input" min="5" max="14" step="0.01" inputmode="decimal" value="11.85" />
+          </div>
+          <div class="summary-strip-item">
+            <div>
+              <small>Media de Bachillerato</small>
+              <span style="font-size:0.78rem; color:var(--muted);">Vale el 60%</span>
+            </div>
+            <input type="number" id="notasNmbNum" class="exam-num-input" min="5" max="10" step="0.01" inputmode="decimal" value="8.20" />
+          </div>
+        </div>
+
+        <div class="seg-group" id="notasExamsGroup">
+          <button class="seg-btn active" type="button" data-exams="4">4 exámenes (sin cooficial)</button>
+          <button class="seg-btn" type="button" data-exams="5">5 exámenes (con cooficial)</button>
+        </div>
+      </section>
+
+      <!-- FASE GENERAL: EXAMEN POR EXAMEN -->
+      <section class="card">
+        <div class="section-title">
+          <span>Fase General — Nota por nota</span>
+          <span style="color: var(--primary); font-size: 0.86rem;">Media: <strong id="fgCalcAvgBig">7,88</strong></span>
+        </div>
+
+        <div class="exam-card">
+          <div class="exam-card-head">
+            <div>
+              <div class="exam-title">1. Lengua Castellana y Literatura</div>
+              <div class="exam-sub">Obligatoria · Fase General</div>
+            </div>
+            <input type="number" id="numLengua" class="exam-num-input" min="0" max="10" step="0.1" inputmode="decimal" value="7.50" />
+          </div>
+          <input type="range" id="subLengua" class="exam-slider" min="0" max="10" step="0.25" value="7.50" />
+        </div>
+
+        <div class="exam-card">
+          <div class="exam-card-head">
+            <div>
+              <div class="exam-title">2. Historia de España / Filosofía</div>
+              <div class="exam-sub">Obligatoria · Fase General</div>
+            </div>
+            <input type="number" id="numHistoria" class="exam-num-input" min="0" max="10" step="0.1" inputmode="decimal" value="7.50" />
+          </div>
+          <input type="range" id="subHistoria" class="exam-slider" min="0" max="10" step="0.25" value="7.50" />
+        </div>
+
+        <div class="exam-card">
+          <div class="exam-card-head">
+            <div>
+              <div class="exam-title">3. Idioma Extranjero (Inglés, etc.)</div>
+              <div class="exam-sub">Obligatoria · Fase General</div>
+            </div>
+            <input type="number" id="numIdioma" class="exam-num-input" min="0" max="10" step="0.1" inputmode="decimal" value="8.50" />
+          </div>
+          <input type="range" id="subIdioma" class="exam-slider" min="0" max="10" step="0.25" value="8.50" />
+        </div>
+
+        <div class="exam-card">
+          <div class="exam-card-head">
+            <div>
+              <div class="exam-title">
+                4. Troncal de modalidad
+                <span class="linked-tag" id="troncalSubTag" style="display:none;">También suma como Esp. 1</span>
+              </div>
+              <div class="exam-sub">Mates II, Mates CCSS, Latín, Dibujo Artístico...</div>
+            </div>
+            <input type="number" id="numTroncal" class="exam-num-input" min="0" max="10" step="0.1" inputmode="decimal" value="8.00" />
+          </div>
+          <input type="range" id="subTroncal" class="exam-slider" min="0" max="10" step="0.25" value="8.00" />
+        </div>
+
+        <div class="exam-card" id="rowCooficial" style="display: none;">
+          <div class="exam-card-head">
+            <div>
+              <div class="exam-title">5. Lengua Cooficial</div>
+              <div class="exam-sub">Catalán, Gallego, Euskera o Valenciano</div>
+            </div>
+            <input type="number" id="numCooficial" class="exam-num-input" min="0" max="10" step="0.1" inputmode="decimal" value="7.50" />
+          </div>
+          <input type="range" id="subCooficial" class="exam-slider" min="0" max="10" step="0.25" value="7.50" />
+        </div>
+
+        <div class="fg-subtotal-bar">
+          <span>Media Fase General: <strong id="fgCalcAvg">7,88</strong> (mín. 4,00)</span>
+          <span>Nota de Acceso: <strong id="naCalcOut">8,070</strong> / 10</span>
+        </div>
+      </section>
+
+      <!-- FASE ESPECÍFICA: EXAMEN POR EXAMEN -->
+      <section class="card">
+        <div class="section-title"><span>Fase Específica — Hasta +4,000 puntos</span></div>
+
+        <label class="toggle-row" for="troncalToggleNotas" style="margin-top:0; margin-bottom:12px;">
+          <div class="toggle-text">
+            <strong>Usar mi Troncal de modalidad como Específica 1</strong>
+            <span>Sincroniza la nota de la Troncal de arriba con tu Específica 1.</span>
+          </div>
+          <div class="switch">
+            <input type="checkbox" id="troncalToggleNotas" />
+            <span class="slider-round"></span>
+          </div>
+        </label>
+
+        <!-- Específica 1 -->
+        <div class="exam-card">
+          <div class="exam-card-head">
+            <div>
+              <div class="exam-title">
+                Específica 1
+                <span class="linked-tag" id="notasE1LinkedTag" style="display:none;">= Troncal</span>
+              </div>
+              <div class="exam-sub">Solo suma si sacas ≥ 5,00</div>
+            </div>
+            <input type="number" id="numE1" class="exam-num-input" min="0" max="10" step="0.1" inputmode="decimal" value="8.50" />
+          </div>
+          <input type="range" id="rangeE1Notas" class="exam-slider" min="0" max="10" step="0.25" value="8.50" />
+          <div class="exam-spec-bar">
+            <div class="seg-group" id="notasWeightAGroup" style="min-width:170px;">
+              <button class="seg-btn" type="button" data-a="0">×0,0</button>
+              <button class="seg-btn" type="button" data-a="0.1">×0,1</button>
+              <button class="seg-btn active" type="button" data-a="0.2">×0,2</button>
+            </div>
+            <span class="pts-pill" id="e1PtsPill">+1,700 pts</span>
+          </div>
+        </div>
+
+        <!-- Específica 2 -->
+        <div class="exam-card">
+          <div class="exam-card-head">
+            <div>
+              <div class="exam-title">Específica 2</div>
+              <div class="exam-sub">Solo suma si sacas ≥ 5,00</div>
+            </div>
+            <input type="number" id="numE2" class="exam-num-input" min="0" max="10" step="0.1" inputmode="decimal" value="8.50" />
+          </div>
+          <input type="range" id="rangeE2Notas" class="exam-slider" min="0" max="10" step="0.25" value="8.50" />
+          <div class="exam-spec-bar">
+            <div class="seg-group" id="notasWeightBGroup" style="min-width:170px;">
+              <button class="seg-btn" type="button" data-b="0">×0,0</button>
+              <button class="seg-btn" type="button" data-b="0.1">×0,1</button>
+              <button class="seg-btn active" type="button" data-b="0.2">×0,2</button>
+            </div>
+            <span class="pts-pill" id="e2PtsPill">+1,700 pts</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- BLOQUE COMÚN: PLAN A VS PLAN B, TARJETA PNG Y COMPARTIR    -->
+    <!-- ========================================================== -->
+    <section class="card">
+      <div class="section-title"><span>Compara, crea tu tarjeta y comparte</span></div>
+
+      <div class="plan-controls">
+        <input type="text" id="planNameInput" placeholder="Nombre de carrera (ej. Medicina UCM, Ing. UPC...)" />
+      </div>
+      <div class="plan-controls">
+        <button type="button" class="btn-secondary" id="savePlanABtn">📌 Guardar como Plan A</button>
+        <button type="button" class="btn-primary" id="shareBtn">📤 Copiar enlace</button>
+      </div>
+      <div class="plan-controls" style="margin-bottom: 0;">
+        <button type="button" class="btn-accent" id="openCardBtn">🖼️ Generar tarjeta (Stories / Fondo de pantalla)</button>
+      </div>
+
+      <div id="compareSection" style="display: none; margin-top: 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size: 0.86rem;">Comparativa directa</strong>
+          <button type="button" class="chip" id="clearPlanABtn" style="padding: 3px 9px; font-size: 0.74rem;">Borrar Plan A</button>
+        </div>
+        <div class="compare-grid" id="compareGrid"></div>
+      </div>
     </section>
 
-    <p class="footnote">
-      Cálculo orientativo según la fórmula general de la PAU (0,6 × Bachillerato + 0,4 × Fase General + específicas ≥ 5,0). Confirma siempre las ponderaciones exactas de tu comunidad y universidad.
-    </p>
-  </main>
+    <!-- REGLAS OFICIALES (DESPLEGABLE) -->
+    <details>
+      <summary>📘 ¿Cómo se calcula la PAU? (Reglas oficiales en 4 líneas)</summary>
+      <div class="details-body">
+        <ul class="rules-list">
+          <li><strong>Nota de Acceso (máx. 10,000):</strong> <code>0,6 × Media Bachillerato + 0,4 × Fase General</code>. Para aprobar necesitas sacar al menos <strong>4,00</strong> de media en la Fase General y <strong>5,00</strong> en la Nota de Acceso.</li>
+          <li><strong>Fase Específica (hasta +4,000):</strong> solo cuentan las <strong>2 asignaturas</strong> con mayor aportación (nota × 0,1 o × 0,2) y <strong>únicamente si sacas ≥ 5,00</strong>; un 4,99 suma 0,00.</li>
+          <li><strong>Troncal de modalidad:</strong> tu troncal de la Fase General también puede usarse como una de las 2 específicas si pondera para tu carrera y sacas al menos un 5,00.</li>
+          <li><strong>4 vs 5 exámenes:</strong> en comunidades con lengua cooficial la Fase General se divide entre 5 (cada punto de examen vale +0,08); en el resto, entre 4 (+0,10).</li>
+        </ul>
+      </div>
+    </details>
+
+    <footer>
+      Simulador Inverso PAU · Cálculo orientativo según normativa estatal · Tus datos se guardan solo en tu dispositivo.
+    </footer>
+  </div>
+
+  <!-- MODAL GENERADOR DE TARJETA -->
+  <div class="modal-backdrop" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="cardModalTitle">🖼️ Tu tarjeta objetivo PAU</h3>
+        <button type="button" class="icon-btn" id="closeCardModalBtn">✕</button>
+      </div>
+
+      <div class="grid-2" style="gap:8px; margin-bottom:8px;">
+        <div class="seg-group" id="cardRatioGroup">
+          <button type="button" class="seg-btn active" data-ratio="9x16">📱 Stories / Fondo</button>
+          <button type="button" class="seg-btn" data-ratio="1x1">🟦 Cuadrada</button>
+        </div>
+        <div class="seg-group" id="cardStyleGroup">
+          <button type="button" class="seg-btn active" data-style="dark">Oscuro Pro</button>
+          <button type="button" class="seg-btn" data-style="light">Claro Minimal</button>
+        </div>
+      </div>
+
+      <div class="preview-wrap">
+        <img id="cardPreviewImg" alt="Vista previa de tu tarjeta objetivo PAU" />
+      </div>
+      <p class="modal-hint">En formato 9:16 dejamos hueco arriba para el reloj de tu pantalla de bloqueo. En iPhone también puedes mantener pulsada la imagen para guardarla.</p>
+
+      <div class="plan-controls" style="margin-bottom:0;">
+        <button type="button" class="btn-primary" id="downloadCardBtn">⬇️ Descargar PNG</button>
+        <button type="button" class="btn-secondary" id="shareCardBtn">📲 Compartir</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="cardCanvas" style="display:none;"></canvas>
+  <div class="toast" id="toast">Copiado al portapapeles</div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "simulador_pau_v1_state";
-      const EPS = 1e-6;
+      const STORAGE_KEY = "simulador_pau_v22";
 
-      const defaults = {
-        obj: 11.85,
-        nmb: 8.20,
-        a: 0.2,
-        b: 0.2,
-        exams: 4,
-        simCfg: 7.50
+      const CAREERS_DB = [
+        { name: "Medicina", ref: 13.20, range: "12,8 – 13,5", weights: "Biología y Química (0,2)" },
+        { name: "Doble Grado Física y Matemáticas", ref: 13.60, range: "13,3 – 13,85", weights: "Matemáticas II y Física (0,2)" },
+        { name: "Doble Grado Informática y Matemáticas", ref: 13.10, range: "12,7 – 13,6", weights: "Matemáticas II y Física (0,2)" },
+        { name: "Odontología", ref: 12.75, range: "12,3 – 13,2", weights: "Biología y Química (0,2)" },
+        { name: "Ingeniería Biomédica", ref: 12.50, range: "11,8 – 13,2", weights: "Matemáticas II, Física o Biología (0,2)" },
+        { name: "Biotecnología", ref: 12.40, range: "11,6 – 13,1", weights: "Biología y Química (0,2)" },
+        { name: "Ingeniería Aeroespacial", ref: 12.50, range: "11,8 – 13,2", weights: "Matemáticas II y Física (0,2)" },
+        { name: "Bioquímica", ref: 12.20, range: "11,4 – 12,9", weights: "Biología y Química (0,2)" },
+        { name: "Enfermería", ref: 12.10, range: "11,2 – 12,7", weights: "Biología y Química (0,2)" },
+        { name: "Veterinaria", ref: 11.95, range: "11,3 – 12,6", weights: "Biología y Química (0,2)" },
+        { name: "Matemáticas", ref: 12.10, range: "11,0 – 13,3", weights: "Matemáticas II y Física (0,2)" },
+        { name: "Física", ref: 12.20, range: "11,2 – 13,2", weights: "Matemáticas II y Física (0,2)" },
+        { name: "Fisioterapia", ref: 11.60, range: "10,6 – 12,4", weights: "Biología y Química (0,2)" },
+        { name: "Relaciones Internacionales", ref: 11.80, range: "10,5 – 12,8", weights: "Economía, Geografía o Mates CCSS (0,2)" },
+        { name: "Doble Grado ADE y Derecho", ref: 11.70, range: "10,5 – 12,8", weights: "Economía y Mates CCSS (0,2)" },
+        { name: "Farmacia", ref: 11.30, range: "10,0 – 12,3", weights: "Biología y Química (0,2)" },
+        { name: "Ingeniería Informática", ref: 11.40, range: "9,5 – 12,6", weights: "Matemáticas II y Física/Tec. Ing. (0,2)" },
+        { name: "Ingeniería Industrial (Tecnologías Ind.)", ref: 11.10, range: "9,5 – 12,4", weights: "Matemáticas II y Física (0,2)" },
+        { name: "CAFYD (Ciencias del Deporte)", ref: 10.90, range: "9,8 – 11,9", weights: "Biología y Mates/Química (0,2)" },
+        { name: "Psicología", ref: 10.80, range: "9,5 – 11,9", weights: "Biología y Mates CCSS (0,2)" },
+        { name: "Biología", ref: 10.70, range: "9,5 – 11,9", weights: "Biología y Química (0,2)" },
+        { name: "Nutrición Humana y Dietética", ref: 10.60, range: "9,5 – 11,6", weights: "Biología y Química (0,2)" },
+        { name: "Arquitectura", ref: 10.40, range: "8,8 – 11,9", weights: "Dibujo Técnico y Matemáticas II (0,2)" },
+        { name: "Criminología", ref: 10.30, range: "8,8 – 11,6", weights: "Mates CCSS, Geografía o Latín (0,2)" },
+        { name: "Comunicación Audiovisual", ref: 10.20, range: "8,5 – 11,6", weights: "Hª Arte, Economía o Cultura Aud. (0,2)" },
+        { name: "Traducción e Interpretación", ref: 10.20, range: "8,5 – 11,8", weights: "Latín, Griego o 2ª Lengua (0,2)" },
+        { name: "Ingeniería Mecánica", ref: 10.00, range: "8,5 – 11,4", weights: "Matemáticas II, Física o Dibujo Téc. (0,2)" },
+        { name: "Química", ref: 10.00, range: "8,5 – 11,5", weights: "Química y Matemáticas II/Física (0,2)" },
+        { name: "Diseño (Gráfico / Producto / Moda)", ref: 9.90, range: "8,5 – 11,5", weights: "Dibujo Artístico, Diseño o Hª Arte (0,2)" },
+        { name: "Derecho", ref: 9.80, range: "7,8 – 11,5", weights: "Economía, Latín o Geografía (0,2)" },
+        { name: "Marketing e Investigación de Mercados", ref: 9.70, range: "8,0 – 11,3", weights: "Economía y Mates CCSS (0,2)" },
+        { name: "ADE (Administración y Dirección de Empresas)", ref: 9.50, range: "7,5 – 11,4", weights: "Economía y Mates CCSS (0,2)" },
+        { name: "Economía", ref: 9.50, range: "7,5 – 11,5", weights: "Economía y Mates CCSS/II (0,2)" },
+        { name: "Periodismo", ref: 9.30, range: "7,5 – 10,9", weights: "Geografía, Economía o Latín (0,2)" },
+        { name: "Óptica y Optometría", ref: 9.20, range: "7,8 – 10,6", weights: "Física, Biología o Química (0,2)" },
+        { name: "Bellas Artes", ref: 9.10, range: "7,5 – 10,6", weights: "Dibujo Artístico, Diseño o Hª Arte (0,2)" },
+        { name: "Magisterio (Educación Primaria)", ref: 8.80, range: "7,5 – 10,5", weights: "Mates CCSS, Geografía o Latín (0,2)" },
+        { name: "Magisterio (Educación Infantil)", ref: 8.50, range: "7,0 – 10,2", weights: "Geografía, Latín o Biología (0,2)" }
+      ];
+
+      const CCAA_DATA = {
+        andalucia: { name: "Andalucía", org: "Distrito Único Andaluz", exams: 4, qCut: "notas de corte oficiales Distrito Unico Andaluz", qW: "tabla parametros ponderacion PAU Distrito Unico Andaluz" },
+        aragon: { name: "Aragón", org: "Universidad de Zaragoza (Unizar)", exams: 4, qCut: "notas de corte oficiales Universidad de Zaragoza Unizar", qW: "tabla ponderaciones PAU Universidad de Zaragoza" },
+        asturias: { name: "Asturias", org: "Universidad de Oviedo", exams: 4, qCut: "notas de corte oficiales Universidad de Oviedo", qW: "tabla ponderaciones PAU Universidad de Oviedo" },
+        baleares: { name: "Illes Balears", org: "Universitat de les Illes Balears (UIB)", exams: 5, qCut: "notes de tall oficials Universitat Illes Balears UIB", qW: "taula ponderacions PBAU PAU UIB" },
+        canarias: { name: "Canarias", org: "ULL / ULPGC", exams: 4, qCut: "notas de corte oficiales ULL ULPGC Canarias", qW: "tabla ponderaciones PAU Canarias ULL ULPGC" },
+        cantabria: { name: "Cantabria", org: "Universidad de Cantabria", exams: 4, qCut: "notas de corte oficiales Universidad de Cantabria", qW: "tabla ponderaciones PAU Universidad de Cantabria" },
+        clm: { name: "Castilla-La Mancha", org: "UCLM", exams: 4, qCut: "notas de corte oficiales UCLM Castilla La Mancha", qW: "tabla ponderaciones PAU UCLM" },
+        cyl: { name: "Castilla y León", org: "Distrito Único CyL", exams: 4, qCut: "notas de corte oficiales universidades publicas Castilla y Leon", qW: "tabla ponderaciones PAU Castilla y Leon" },
+        cataluna: { name: "Cataluña", org: "Canal Universitats (Gencat)", exams: 5, qCut: "notes de tall oficials Canal Universitats gencat", qW: "taula ponderacions PAU Canal Universitats gencat" },
+        valencia: { name: "Comunidad Valenciana", org: "Conselleria d'Educació (GVA)", exams: 5, qCut: "notas de corte oficiales preinscripcion universitaria Comunidad Valenciana GVA", qW: "tabla ponderaciones PAU Comunidad Valenciana GVA" },
+        extremadura: { name: "Extremadura", org: "Universidad de Extremadura (UEx)", exams: 4, qCut: "notas de corte oficiales Universidad de Extremadura UEx", qW: "tabla ponderaciones PAU Universidad de Extremadura" },
+        galicia: { name: "Galicia", org: "CIUG Galicia", exams: 5, qCut: "notas de corte oficiais CIUG Galicia", qW: "taboa ponderacions PAU CIUG Galicia" },
+        rioja: { name: "La Rioja", org: "Universidad de La Rioja", exams: 4, qCut: "notas de corte oficiales Universidad de La Rioja", qW: "tabla ponderaciones PAU Universidad de La Rioja" },
+        madrid: { name: "Comunidad de Madrid", org: "Universidades Públicas de Madrid", exams: 4, qCut: "notas de corte oficiales universidades publicas Comunidad de Madrid", qW: "tabla ponderaciones PAU universidades publicas Madrid" },
+        murcia: { name: "Región de Murcia", org: "Distrito Único Murcia (UM / UPCT)", exams: 4, qCut: "notas de corte oficiales Distrito Unico Murcia UM UPCT", qW: "tabla ponderaciones PAU Region de Murcia" },
+        navarra: { name: "Navarra", org: "UPNA", exams: 0, qCut: "notas de corte oficiales UPNA Navarra", qW: "tabla ponderaciones PAU UPNA Navarra" },
+        paisvasco: { name: "País Vasco", org: "UPV/EHU", exams: 5, qCut: "notas de corte oficiales UPV EHU Pais Vasco", qW: "tabla ponderaciones PAU UPV EHU" }
       };
 
-      const state = loadState();
+      const defaultState = {
+        mode: "inverso",
+        baseTarget: 11.85,
+        marginOn: false,
+        careerName: "",
+        careerWeightHint: "",
+        ccaa: "",
+        nmb: 8.20,
+        exams: 4,
+        a: 0.2,
+        b: 0.2,
+        troncal: false,
+        stress: "normal",
+        simFg: 8.66,
+        simE1: 9.00,
+        simFgTouched: false,
+        bach1: 8.00,
+        bach2: 8.40,
+        subjects: { lengua: 7.5, historia: 7.5, idioma: 8.5, troncal: 8.0, cooficial: 7.5, e1: 8.5, e2: 8.5 },
+        planA: null,
+        theme: ""
+      };
 
-      // Referencias DOM
-      const objInput = document.getElementById("objInput");
-      const objRange = document.getElementById("objRange");
-      const nmbInput = document.getElementById("nmbInput");
-      const nmbRange = document.getElementById("nmbRange");
-      const simRange = document.getElementById("simRange");
-      const simCfgLabel = document.getElementById("simCfgLabel");
-      const simNaVal = document.getElementById("simNaVal");
-      const simSpecVal = document.getElementById("simSpecVal");
-      const simMsg = document.getElementById("simMsg");
-      const barNa = document.getElementById("barNa");
-      const barSpec = document.getElementById("barSpec");
-      const barTarget = document.getElementById("barTarget");
-      const barTargetLabel = document.getElementById("barTargetLabel");
-      const verdictBox = document.getElementById("verdictBox");
-      const verdictTitle = document.getElementById("verdictTitle");
-      const verdictText = document.getElementById("verdictText");
-      const pathsContainer = document.getElementById("pathsContainer");
-      const tipBox = document.getElementById("tipBox");
-      const shareBtn = document.getElementById("shareBtn");
+      let state = loadState();
+      let cardRatio = "9x16";
+      let cardStyle = "dark";
 
-      const w1Buttons = Array.from(document.querySelectorAll("#w1Group button"));
-      const w2Buttons = Array.from(document.querySelectorAll("#w2Group button"));
-      const examButtons = Array.from(document.querySelectorAll("#examsGroup button"));
+      const $ = (id) => document.getElementById(id);
+      const fmt2 = (n) => Number(n).toFixed(2).replace(".", ",");
+      const fmt3 = (n) => Number(n).toFixed(3).replace(".", ",");
+      const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+      const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { ...defaults };
-          const parsed = JSON.parse(raw);
-          return {
-            obj: clamp(Number(parsed.obj) || defaults.obj, 5, 14),
-            nmb: clamp(Number(parsed.nmb) || defaults.nmb, 5, 10),
-            a: [0, 0.1, 0.2].includes(Number(parsed.a)) ? Number(parsed.a) : defaults.a,
-            b: [0, 0.1, 0.2].includes(Number(parsed.b)) ? Number(parsed.b) : defaults.b,
-            exams: Number(parsed.exams) === 5 ? 5 : 4,
-            simCfg: clamp(Number(parsed.simCfg) || defaults.simCfg, 4, 10)
-          };
-        } catch (_) {
-          return { ...defaults };
-        }
+          const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) ||
+            localStorage.getItem("simulador_pau_v21") ||
+            localStorage.getItem("simulador_pau_v2") ||
+            "null"
+          );
+          if (saved && typeof saved === "object") {
+            return {
+              ...defaultState,
+              ...saved,
+              subjects: { ...defaultState.subjects, ...(saved.subjects || {}) }
+            };
+          }
+        } catch (_) {}
+        return { ...defaultState, subjects: { ...defaultState.subjects } };
       }
 
       function saveState() {
@@ -657,403 +1816,1145 @@
         } catch (_) {}
       }
 
-      function clamp(val, min, max) {
-        return Math.min(max, Math.max(min, val));
+      function applyUrlParams() {
+        const p = new URLSearchParams(window.location.search);
+        if (!p.has("obj") && !p.has("nmb")) return;
+        const obj = parseFloat(p.get("obj"));
+        const nmb = parseFloat(p.get("nmb"));
+        if (!isNaN(obj)) state.baseTarget = clamp(obj, 5, 14);
+        if (!isNaN(nmb)) state.nmb = clamp(nmb, 5, 10);
+        if (p.has("a")) { const a = parseFloat(p.get("a")); if ([0, 0.1, 0.2].includes(a)) state.a = a; }
+        if (p.has("b")) { const b = parseFloat(p.get("b")); if ([0, 0.1, 0.2].includes(b)) state.b = b; }
+        if (p.has("ex")) { const ex = parseInt(p.get("ex"), 10); if (ex === 4 || ex === 5) state.exams = ex; }
+        if (p.has("m")) state.marginOn = p.get("m") === "1";
+        if (p.has("tr")) state.troncal = p.get("tr") === "1";
+        if (p.has("name")) state.careerName = p.get("name").slice(0, 40);
+        if (p.get("mode") === "notas") state.mode = "notas";
+        state.simFgTouched = false;
+        $("sharedBanner").classList.add("show");
       }
 
-      function parseNum(str) {
-        const clean = String(str).trim().replace(",", ".");
-        if (clean === "" || clean === ".") return null;
-        const n = Number(clean);
-        return Number.isFinite(n) ? n : null;
+      function getEffectiveTarget() {
+        return Math.min(14, Math.round((state.baseTarget + (state.marginOn ? 0.25 : 0)) * 1000) / 1000);
       }
 
-      function fmt(n, decimals = 2) {
-        const fixed = Math.abs(n) < 1e-9 ? 0 : n;
-        return fixed.toFixed(decimals).replace(".", ",");
-      }
+      function computeScenario(target, nmb, a, b, stressMode) {
+        const fixedNmb = 0.6 * nmb;
+        const minFgPass = Math.max(4.0, (5.0 - fixedNmb) / 0.4);
+        const minAccessNote = fixedNmb + 0.4 * minFgPass;
 
-      function activeCount() {
-        return (state.a > 0 ? 1 : 0) + (state.b > 0 ? 1 : 0);
-      }
+        const effA = a;
+        const effB = stressMode === "failE2" ? 0 : b;
+        const ceiling = fixedNmb + 4.0 + 10 * effA + 10 * effB;
+        const neededPts = Math.max(0, target - fixedNmb);
 
-      function specLabel() {
-        const count = activeCount();
-        if (count === 0) return "ninguna específica";
-        if (count === 1) return "tu específica activa";
-        return state.a === state.b ? "ambas específicas" : `ambas específicas (${fmt(state.a, 1)} y ${fmt(state.b, 1)})`;
-      }
+        const baseWeight = 0.4 + a + b;
+        const baseUniform = baseWeight > 0 ? Math.max(0, (target - fixedNmb) / baseWeight) : 0;
 
-      function syncControls() {
-        objInput.value = fmt(state.obj, 3);
-        objRange.value = state.obj;
-        nmbInput.value = fmt(state.nmb, 2);
-        nmbRange.value = state.nmb;
-        simRange.value = state.simCfg;
-
-        w1Buttons.forEach((btn) => btn.classList.toggle("active", Number(btn.dataset.val) === state.a));
-        w2Buttons.forEach((btn) => btn.classList.toggle("active", Number(btn.dataset.val) === state.b));
-        examButtons.forEach((btn) => btn.classList.toggle("active", Number(btn.dataset.val) === state.exams));
-      }
-
-      function render() {
-        const { obj, nmb, a, b, exams, simCfg } = state;
-        const wSum = a + b;
-        const maxW = Math.max(a, b);
-        const naBase = 0.6 * nmb;
-        const cfgFloor = Math.max(4.0, (5.0 - naBase) / 0.4);
-        const maxReachable = naBase + 4.0 + 10.0 * wSum;
-        const isReachable = obj <= maxReachable + EPS;
-
-        // 1. Semáforo y Camino 1 (equilibrado)
-        const cfgOnly = Math.max(cfgFloor, (obj - naBase) / 0.4);
-        const xBalanced = (obj - naBase) / (0.4 + wSum);
-
-        let verdictClass = "green";
-        let vTitle = "Objetivo alcanzable con margen";
-        let vText = "";
-
-        if (!isReachable) {
-          verdictClass = "red";
-          const gap = obj - maxReachable;
-          const nmbMin = (obj - 4.0 - 10.0 * wSum) / 0.6;
-          vTitle = "Matemáticamente imposible con estos datos";
-          if (nmbMin <= 10 + EPS) {
-            vText = `Tu nota techo máxima ahora mismo es ${fmt(maxReachable, 3)} (te faltan ${fmt(gap, 3)} puntos). Necesitarías al menos un ${fmt(nmbMin, 2)} de media en Bachillerato para poder llegar.`;
-          } else {
-            vText = `Tu nota techo máxima ahora mismo es ${fmt(maxReachable, 3)}. Ni con un 10 en todo y en Bachillerato alcanzarías ese corte con estas ponderaciones; revisa si puedes ponderar con 0,2.`;
-          }
-        } else if (wSum === 0 || xBalanced < 5.0 - EPS) {
-          if (cfgOnly > 8.5 + EPS) {
-            verdictClass = "amber";
-            vTitle = "Alcanzable, pero exigente";
-            vText = `No te hacen falta específicas si clavas la Fase General, pero necesitas un ${fmt(cfgOnly, 2)} de media en ella.`;
-          } else {
-            verdictClass = "green";
-            vTitle = "Alcanzable con margen";
-            vText = wSum === 0
-              ? `Solo con la Fase General llegas sacando un ${fmt(cfgOnly, 2)} de media.`
-              : `No dependes de las específicas para llegar: te basta un ${fmt(cfgOnly, 2)} en Fase General (y si apruebas específicas, todavía baja más).`;
-          }
-        } else if (xBalanced > 8.5 + EPS) {
-          verdictClass = "amber";
-          vTitle = "Alcanzable, pero exigente";
-          vText = `Para llegar tendrás que moverte por encima del ${fmt(xBalanced, 2)} de media entre Fase General y específicas.`;
-        } else {
-          verdictClass = "green";
-          vTitle = "Objetivo muy alcanzable";
-          vText = `Con notas alrededor del ${fmt(xBalanced, 2)} en tus exámenes ya cumples tu corte de ${fmt(obj, 3)}.`;
+        if (target > ceiling + 0.0005) {
+          return {
+            status: "red",
+            badge: stressMode === "failE2" ? "Sin red si pinchas E2" : "Imposible con esta media",
+            main: "Inalcanzable",
+            desc:
+              stressMode === "failE2"
+                ? `Si pinchas Específica 2 (< 5), tu techo baja a ${fmt3(ceiling)} y te faltarían ${fmt3(target - ceiling)} puntos.`
+                : `Incluso con dieces en todo, tu techo máximo es ${fmt3(ceiling)} (te faltan ${fmt3(target - ceiling)} pts).`,
+            ceiling,
+            buffer: ceiling - target,
+            neededPts,
+            uniformVal: 10
+          };
         }
 
-        verdictBox.className = `verdict ${verdictClass}`;
-        verdictTitle.textContent = vTitle;
-        verdictText.textContent = vText;
+        if (stressMode === "dropFG") {
+          const refFg = clamp(Math.max(minFgPass, baseUniform), 4, 10);
+          const droppedFg = Math.max(minFgPass, refFg - 1.0);
+          const ptsAfterFg = target - fixedNmb - 0.4 * droppedFg;
+          const specSum = a + b;
+          if (ptsAfterFg <= 0.0005) {
+            return {
+              status: "green",
+              badge: "Aguantas el golpe",
+              main: `${fmt2(droppedFg)} FG`,
+              desc: `Aunque bajes 1 punto en Fase General (a ${fmt2(droppedFg)}), sigues entrando sin necesitar específicas.`,
+              ceiling,
+              buffer: ceiling - target,
+              neededPts,
+              uniformVal: droppedFg
+            };
+          }
+          if (specSum === 0) {
+            return {
+              status: "red",
+              badge: "Sin específicas para remontar",
+              main: "No compensas",
+              desc: `Sin específicas que ponderen, bajar a ${fmt2(droppedFg)} en Fase General te deja fuera.`,
+              ceiling,
+              buffer: ceiling - target,
+              neededPts,
+              uniformVal: 10
+            };
+          }
+          const neededSpecs = ptsAfterFg / specSum;
+          if (neededSpecs > 10.0005) {
+            return {
+              status: "red",
+              badge: "No puedes fallar en FG",
+              main: `${fmt2(neededSpecs)} en esp.`,
+              desc: `Si bajas a ${fmt2(droppedFg)} en Fase General, necesitarías más de un 10 en tus específicas para compensar.`,
+              ceiling,
+              buffer: ceiling - target,
+              neededPts,
+              uniformVal: 10
+            };
+          }
+          const realSpec = Math.max(5.0, neededSpecs);
+          const st = realSpec <= 7.5 ? "green" : realSpec <= 8.8 ? "yellow" : "orange";
+          return {
+            status: st,
+            badge: "Compensable con específicas",
+            main: `${fmt2(realSpec)} en esp.`,
+            desc: `Si tu Fase General cae a ${fmt2(droppedFg)}, aún entras sacando ${fmt2(realSpec)} de media en tus específicas.`,
+            ceiling,
+            buffer: ceiling - target,
+            neededPts,
+            uniformVal: droppedFg
+          };
+        }
 
-        // 2. Las 3 tarjetas de caminos
-        const paths = [];
+        if (target <= minAccessNote + 0.0005) {
+          return {
+            status: "green",
+            badge: "Con aprobar te sobra",
+            main: `${fmt2(minFgPass)} FG`,
+            desc: `Tu media de Bachillerato ya te cubre casi todo. Solo necesitas aprobar la Fase General (mín. ${fmt2(minFgPass)}).`,
+            ceiling,
+            buffer: ceiling - target,
+            neededPts,
+            uniformVal: minFgPass
+          };
+        }
 
-        if (!isReachable) {
-          const minCfgAt10 = Math.max(cfgFloor, (obj - naBase - 10.0 * wSum) / 0.4);
-          paths.push({
-            tag: "Tu nota techo hoy",
-            big: `${fmt(maxReachable, 3)} / 14`,
-            desc: `Es el máximo posible sacando 10 en la Fase General y 10 en ${specLabel()}.`
-          });
-          if (wSum < 0.4) {
-            const maxWith02 = naBase + 4.0 + 4.0;
-            paths.push({
-              tag: "Alternativa",
-              big: `Hasta ${fmt(maxWith02, 3)} con 0,2 + 0,2`,
-              desc: "Elegir dos optativas que ponderen 0,2 es la forma más rápida de subir tu techo."
-            });
-          } else if (minCfgAt10 <= 10.5) {
-            paths.push({
-              tag: "Qué necesitarías",
-              big: `${fmt((obj - 8.0) / 0.6, 2)} en Bachillerato`,
-              desc: "Nota media mínima en Bachillerato para poder alcanzar este corte sacando dieces."
-            });
+        const totalWeight = 0.4 + effA + effB;
+        let uniform = neededPts / totalWeight;
+        let desc = "";
+
+        if (uniform < 5.0 && effA + effB > 0) {
+          const fgOnly = Math.max(minFgPass, (target - fixedNmb) / 0.4);
+          if (fgOnly <= 10) {
+            uniform = fgOnly;
+            desc =
+              stressMode === "failE2"
+                ? `Aunque pinches Específica 2, te basta un ${fmt2(fgOnly)} en Fase General (sin necesitar específicas).`
+                : `Te basta un ${fmt2(fgOnly)} en Fase General sin específicas (o un 5,00 en específicas y solo aprobar FG).`;
+          } else {
+            uniform = 5.0;
+            desc = `Saca al menos 5,00 en tus específicas (por debajo suman 0) y aprueba la Fase General.`;
           }
         } else {
-          // Tarjeta 1: Equilibrado
-          if (wSum === 0 || xBalanced < 5.0 - EPS) {
-            paths.push({
-              tag: "Camino equilibrado",
-              big: `${fmt(cfgOnly, 2)} en Fase General`,
-              desc: wSum === 0
-                ? "Has desactivado ambas ponderaciones, así que toda la nota sale de la Fase General."
-                : "Sin contar específicas ya superas el objetivo con esa nota en Fase General."
-            });
+          if (stressMode === "failE2") {
+            desc =
+              effA > 0
+                ? `Si pinchas Específica 2 (< 5), aún entras sacando ${fmt2(uniform)} de media entre Fase General y Específica 1.`
+                : `Sin específicas válidas, necesitarías un ${fmt2(uniform)} solo en Fase General.`;
           } else {
-            paths.push({
-              tag: "Camino equilibrado",
-              big: `${fmt(xBalanced, 2)} en todo`,
-              desc: `Sacando la misma nota en la Fase General y en ${specLabel()} llegas exacto.`
-            });
-          }
-
-          // Tarjeta 2: Asegurando 8,5 en específicas
-          if (wSum > 0) {
-            const cfgWith85 = (obj - naBase - 8.5 * wSum) / 0.4;
-            if (cfgWith85 <= cfgFloor + EPS) {
-              paths.push({
-                tag: "Si aseguras 8,5 en específicas",
-                big: `Solo ${fmt(cfgFloor, 2)} en General`,
-                desc: "Con 8,5 en tus específicas activas te basta aprobar la PAU en Fase General."
-              });
-            } else if (cfgWith85 <= 10 + EPS) {
-              paths.push({
-                tag: "Si aseguras 8,5 en específicas",
-                big: `${fmt(cfgWith85, 2)} en Fase General`,
-                desc: `Sacando 8,5 en ${specLabel()} te quitas presión en las asignaturas generales.`
-              });
-            } else {
-              paths.push({
-                tag: "Si aseguras 8,5 en específicas",
-                big: "No te alcanza",
-                desc: "Necesitarías más de un 10 en Fase General; tienes que apuntar más alto en específicas."
-              });
-            }
-          }
-
-          // Tarjeta 3: Pinchando con 6,0 en Fase General
-          const rem6 = obj - (naBase + 0.4 * 6.0);
-          if (rem6 <= EPS) {
-            paths.push({
-              tag: "Si pinchas en General (6,0)",
-              big: "Aún llegas sobrado",
-              desc: "Incluso con un 6,0 en Fase General no necesitas sumar con las específicas."
-            });
-          } else if (wSum === 0) {
-            paths.push({
-              tag: "Si pinchas en General (6,0)",
-              big: "No llegas",
-              desc: "Al no ponderar específicas necesitas mínimo " + fmt(cfgOnly, 2) + " en General."
-            });
-          } else {
-            const mReq6 = rem6 / wSum;
-            if (mReq6 > 10 + EPS) {
-              const minCfg10 = Math.max(cfgFloor, (obj - naBase - 10.0 * wSum) / 0.4);
-              paths.push({
-                tag: "Si pinchas en General (6,0)",
-                big: "No te salva ni un 10",
-                desc: `Tu suelo real en Fase General es ${fmt(minCfg10, 2)} (incluso sacando dos dieces en específicas).`
-              });
-            } else if (mReq6 < 5.0 - EPS) {
-              const oneSpecOk = 5.0 * maxW >= rem6 - EPS;
-              paths.push({
-                tag: "Si pinchas en General (6,0)",
-                big: oneSpecOk ? "Aprobar 1 específica (5,0)" : "Aprobar las 2 (5,0)",
-                desc: "Recuerda que las específicas solo suman a partir del 5,0, pero aprobando ya cubres el hueco."
-              });
-            } else {
-              paths.push({
-                tag: "Si pinchas en General (6,0)",
-                big: `${fmt(mReq6, 2)} en específicas`,
-                desc: `Nota mínima media en ${specLabel()} para salvar el examen si sacas un 6,0 en General.`
-              });
-            }
+            desc =
+              effA + effB > 0
+                ? `Nota media necesaria en Fase General y Específicas para clavarlo.`
+                : `Nota media necesaria en Fase General (sin ponderación de específicas).`;
           }
         }
 
-        pathsContainer.innerHTML = paths.map((p) => `
-          <div class="path-card">
-            <div class="tag">${p.tag}</div>
-            <div class="big">${p.big}</div>
-            <div class="desc">${p.desc}</div>
+        let status = "green";
+        let badge = "Muy alcanzable";
+        if (uniform > 8.80) { status = "orange"; badge = "Muy exigente"; }
+        else if (uniform > 7.20) { status = "yellow"; badge = "Exigente pero posible"; }
+
+        return {
+          status,
+          badge,
+          main: fmt2(uniform),
+          desc,
+          ceiling,
+          buffer: ceiling - target,
+          neededPts,
+          uniformVal: clamp(uniform, 4, 10)
+        };
+      }
+
+      function computeNotasMode(effectiveTarget) {
+        const s = state.subjects;
+        const sumFg = s.lengua + s.historia + s.idioma + s.troncal + (state.exams === 5 ? s.cooficial : 0);
+        const fgAvg = sumFg / state.exams;
+        const bachPts = 0.6 * state.nmb;
+        const fgPts = 0.4 * fgAvg;
+        const na = bachPts + fgPts;
+
+        const e1Score = state.troncal ? s.troncal : s.e1;
+        const e2Score = s.e2;
+        const e1Pts = e1Score >= 5.0 && state.a > 0 ? e1Score * state.a : 0;
+        const e2Pts = e2Score >= 5.0 && state.b > 0 ? e2Score * state.b : 0;
+        const specPts = e1Pts + e2Pts;
+        const total = na + specPts;
+        const diff = total - effectiveTarget;
+
+        let status = "green";
+        let badge = "¡ENTRAS!";
+        let desc = "";
+
+        if (fgAvg < 4.0) {
+          status = "red";
+          badge = "PAU NO APROBADA";
+          desc = `Tu media de Fase General es ${fmt2(fgAvg)} (necesitas al menos 4,00 para aprobar la PAU).`;
+        } else if (na < 5.0) {
+          status = "red";
+          badge = "ACCESO INSUFICIENTE";
+          desc = `Tu Nota de Acceso es ${fmt3(na)} (necesitas al menos 5,000 entre Bachillerato y Fase General).`;
+        } else if (diff >= -0.0005) {
+          status = "green";
+          badge = "¡ENTRAS!";
+          desc = diff < 0.005
+            ? `Clavas exacto el corte de ${fmt3(effectiveTarget)}.`
+            : `Superas tu objetivo (${fmt3(effectiveTarget)}) en +${fmt3(diff)} puntos.`;
+        } else {
+          const missing = Math.abs(diff);
+          status = missing <= 0.5 ? "yellow" : missing <= 1.5 ? "orange" : "red";
+          badge = `TE FALTAN ${fmt3(missing)} PTS`;
+          const maxSpec = Math.max(state.a, state.b);
+          const hintSpec = maxSpec > 0 ? `subir +${fmt2(missing / maxSpec)} en una específica (×${fmt2(maxSpec).slice(0, 3)})` : "";
+          const hintFg = `subir +${fmt2(missing / 0.4)} de media en Fase General`;
+          desc = `Para llegar a ${fmt3(effectiveTarget)} te bastaría ${hintSpec ? hintSpec + " o " + hintFg : hintFg}.`;
+        }
+
+        return { fgAvg, bachPts, fgPts, na, e1Score, e2Score, e1Pts, e2Pts, specPts, total, diff, status, badge, desc };
+      }
+
+      function computeUnequal(effectiveTarget) {
+        const fg = state.simFg;
+        const e1 = state.simE1;
+        const fixedNmb = 0.6 * state.nmb;
+        const na = fixedNmb + 0.4 * fg;
+        const e1Pts = e1 >= 5.0 ? state.a * e1 : 0;
+
+        if (fg < 4.0 || na < 5.0) {
+          return {
+            cls: "bad",
+            big: "PAU no aprobada con esa Fase General",
+            sub: `Necesitas mínimo 4,00 en Fase General y 5,00 en Nota de Acceso (ahora tienes ${fmt3(na)}).`,
+            e2Short: "FG insuficiente"
+          };
+        }
+
+        const currentNoE2 = na + e1Pts;
+        const remaining = effectiveTarget - currentNoE2;
+
+        if (remaining <= 0.0005) {
+          return {
+            cls: "ok",
+            big: "¡Ya llegas sin Específica 2!",
+            sub: `Con ${fmt2(fg)} en Fase General y ${fmt2(e1)} en Específica 1 ya alcanzas ${fmt3(currentNoE2)} (objetivo: ${fmt3(effectiveTarget)}).`,
+            e2Short: "E2: no necesaria"
+          };
+        }
+
+        if (state.b === 0) {
+          return {
+            cls: "bad",
+            big: "Te faltan " + fmt3(remaining) + " puntos",
+            sub: "Tu Específica 2 pondera 0,0. Sube Fase General, Específica 1 o activa ponderación en Específica 2.",
+            e2Short: "E2 sin peso"
+          };
+        }
+
+        const e2Needed = remaining / state.b;
+        if (e2Needed > 10.0005) {
+          return {
+            cls: "bad",
+            big: `Imposible (necesitarías ${fmt2(e2Needed)} en E2)`,
+            sub: `Incluso sacando un 10 en Específica 2 te quedarías en ${fmt3(currentNoE2 + 10 * state.b)}. Sube un poco Fase General o Específica 1.`,
+            e2Short: "E2 > 10"
+          };
+        }
+        if (e2Needed < 5.0) {
+          return {
+            cls: "warn",
+            big: "Mínimo real: 5,00 en Específica 2",
+            sub: `Matemáticamente te bastaría ${fmt2(e2Needed)}, pero por debajo de 5,00 suma 0,00 y te quedarías en ${fmt3(currentNoE2)}. Con un 5,00 subes a ${fmt3(currentNoE2 + 5 * state.b)}.`,
+            e2Short: "E2: mín. 5,00"
+          };
+        }
+        return {
+          cls: e2Needed <= 7.5 ? "ok" : "warn",
+          big: `Necesitas un ${fmt2(e2Needed)} en Específica 2`,
+          sub: `Con ${fmt2(fg)} en FG + ${fmt2(e1)} en E1 + ${fmt2(e2Needed)} en E2 clavas exacto ${fmt3(effectiveTarget)}.`,
+          e2Short: `E2: ${fmt2(e2Needed)}`
+        };
+      }
+
+      /* ============ BUSCADOR DE CARRERAS ============ */
+      function renderCareerSearchList(query) {
+        const box = $("searchResults");
+        const q = norm(query).trim();
+        const matches = q
+          ? CAREERS_DB.filter((c) => norm(c.name).includes(q) || norm(c.weights).includes(q))
+          : CAREERS_DB.slice(0, 12);
+
+        if (!matches.length) {
+          const safeQ = escapeHtml(query.trim());
+          box.innerHTML = `
+            <div style="padding:12px 14px; font-size:0.84rem; color:var(--muted);">
+              No está en la lista rápida, pero puedes buscar su corte exacto ahora:
+              <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+                <a class="ext-link-btn primary-link" style="flex:1;" href="https://siiu.universidades.gob.es/QEDU/" target="_blank" rel="noopener noreferrer">🏛️ Buscar en QEDU ↗</a>
+                <a class="ext-link-btn" style="flex:1;" href="https://www.google.com/search?q=${encodeURIComponent("nota de corte oficial grado " + query.trim() + " Espana")}" target="_blank" rel="noopener noreferrer">🔍 Buscar "${safeQ}" ↗</a>
+              </div>
+            </div>`;
+        } else {
+          box.innerHTML = matches.slice(0, 10).map((c) => `
+            <button type="button" class="search-item" data-name="${escapeHtml(c.name)}" data-ref="${c.ref}" data-w="${escapeHtml(c.weights)}">
+              <div>
+                <span class="search-item-title">${escapeHtml(c.name)}</span>
+                <span class="search-item-sub">Rango España: ${c.range} · ${escapeHtml(c.weights)}</span>
+              </div>
+              <span class="search-item-cut">~${fmt2(c.ref)}</span>
+            </button>
+          `).join("");
+        }
+        box.classList.add("open");
+      }
+
+      function renderCcaaLinks() {
+        $("ccaaSelect").value = state.ccaa || "";
+        const info = CCAA_DATA[state.ccaa];
+        const careerPart = state.careerName ? ` ${state.careerName}` : "";
+
+        if (info) {
+          $("ccaaCutoffsLink").textContent = `📊 Corte${careerPart ? " " + state.careerName.slice(0, 16) : ""} (${info.name}) ↗`;
+          $("ccaaCutoffsLink").href = "https://www.google.com/search?q=" + encodeURIComponent(info.qCut + careerPart);
+          $("ccaaWeightsLink").textContent = `⚖️ Ponderaciones oficiales (${info.org}) ↗`;
+          $("ccaaWeightsLink").href = "https://www.google.com/search?q=" + encodeURIComponent(info.qW + careerPart);
+          $("ccaaInfoText").textContent = `${info.org} · ${info.exams === 5 ? "5 exámenes (con lengua cooficial)" : info.exams === 4 ? "4 exámenes en Fase General" : "4 o 5 exámenes (Euskera opcional)"}.`;
+        } else {
+          $("ccaaCutoffsLink").textContent = careerPart ? `📊 Corte oficial de ${state.careerName.slice(0, 18)} ↗` : "📊 Buscar nota de corte oficial ↗";
+          $("ccaaCutoffsLink").href = "https://www.google.com/search?q=" + encodeURIComponent("nota de corte oficial universidad publica" + (careerPart || " Espana"));
+          $("ccaaWeightsLink").textContent = "⚖️ Ver tabla oficial de ponderaciones (0,1 / 0,2) ↗";
+          $("ccaaWeightsLink").href = "https://www.google.com/search?q=" + encodeURIComponent("tabla ponderaciones PAU universidades publicas" + (careerPart || " Espana"));
+          $("ccaaInfoText").textContent = "QEDU es el buscador oficial del Ministerio con todas las notas de corte y plazas de España.";
+        }
+        $("careerWeightHint").textContent = state.careerWeightHint ? `💡 Suelen ponderar 0,2: ${state.careerWeightHint}` : "";
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      function renderAdvice() {
+        const fgPerExam = 0.4 / state.exams;
+        const maxSpec = Math.max(state.a, state.b);
+        const troncalBonus = state.troncal && state.a > 0 ? fgPerExam + state.a : 0;
+
+        let html = `<strong>💡 Dónde te renta más estudiar 1 hora extra:</strong><ul>`;
+        html += `<li>Subir <strong>+1 punto</strong> en un examen de Fase General (${state.exams} exámenes) te suma <strong>+${fmt2(fgPerExam)}</strong> en tu nota final.</li>`;
+        if (maxSpec > 0) {
+          html += `<li>Subir <strong>+1 punto</strong> en una Específica (×${fmt2(maxSpec).slice(0, 3)}) te suma <strong>+${fmt2(maxSpec)}</strong> — rinde <strong>${(maxSpec / fgPerExam).toFixed(1).replace(".", ",")}× más</strong> que un examen general.</li>`;
+        } else {
+          html += `<li>Ahora mismo tus específicas ponderan <strong>0,0</strong>. Si tu carrera tiene asignaturas de 0,1 o 0,2, actívalas arriba para desbloquear hasta +4,000 puntos.</li>`;
+        }
+        if (troncalBonus > 0) {
+          html += `<li><strong>⚡ Efecto doble (Troncal):</strong> cada +1 punto en tu troncal de modalidad (si sacas ≥ 5) te suma <strong>+${fmt2(troncalBonus)}</strong> de golpe (+${fmt2(fgPerExam)} en FG + ${fmt2(state.a)} como Específica 1).</li>`;
+        }
+        html += `</ul>`;
+        $("adviceBox").innerHTML = html;
+      }
+
+      function renderCompare(currentResult, effectiveTarget) {
+        if (!state.planA) {
+          $("compareSection").style.display = "none";
+          return;
+        }
+        $("compareSection").style.display = "block";
+        const a = state.planA;
+        const bName = $("planNameInput").value.trim() || state.careerName || "Plan B (actual)";
+        const diffTarget = effectiveTarget - a.target;
+        const diffText =
+          Math.abs(diffTarget) < 0.005
+            ? "Misma nota de corte"
+            : diffTarget > 0
+            ? `+${fmt3(diffTarget)} pts más alta`
+            : `${fmt3(diffTarget)} pts más baja`;
+
+        $("compareGrid").innerHTML = `
+          <div class="plan-card">
+            <h4><span>📌 ${escapeHtml(a.name)}</span><span class="pill-mini pill-${a.status}">${escapeHtml(a.badge)}</span></h4>
+            <div class="plan-stat"><span>Objetivo</span><strong>${fmt3(a.target)}</strong></div>
+            <div class="plan-stat"><span>Media necesaria</span><strong>${escapeHtml(a.main)}</strong></div>
+            <div class="plan-stat"><span>Techo</span><strong>${fmt3(a.ceiling)}</strong></div>
           </div>
-        `).join("");
+          <div class="plan-card" style="border-color: var(--primary);">
+            <h4><span>⚡ ${escapeHtml(bName)}</span><span class="pill-mini pill-${currentResult.status}">${escapeHtml(currentResult.badge)}</span></h4>
+            <div class="plan-stat"><span>Objetivo</span><strong>${fmt3(effectiveTarget)}</strong></div>
+            <div class="plan-stat"><span>Media necesaria</span><strong>${escapeHtml(currentResult.main)}</strong></div>
+            <div class="plan-stat"><span>Diferencia</span><strong>${diffText}</strong></div>
+          </div>
+        `;
+      }
 
-        // 3. Modo simulador interactivo
-        simCfgLabel.textContent = fmt(simCfg, 2);
-        const simNa = naBase + 0.4 * simCfg;
-        const passedPau = simCfg >= 4.0 - EPS && simNa >= 5.0 - EPS;
-        const remSim = obj - simNa;
+      function renderAll() {
+        const effectiveTarget = getEffectiveTarget();
+        const isNotas = state.mode === "notas";
 
-        simNaVal.textContent = fmt(simNa, 2);
-        simNaVal.className = `value ${passedPau ? "" : "bad"}`;
+        // Mode tabs & views
+        $("tabInverso").classList.toggle("active", !isNotas);
+        $("tabNotas").classList.toggle("active", isNotas);
+        $("viewInverso").classList.toggle("hidden", isNotas);
+        $("viewNotas").classList.toggle("hidden", !isNotas);
 
-        let barSpecPoints = 0;
+        // Sync inputs
+        if (document.activeElement !== $("targetNum")) $("targetNum").value = state.baseTarget.toFixed(2);
+        $("targetRange").value = state.baseTarget;
+        if (document.activeElement !== $("nmbNum")) $("nmbNum").value = state.nmb.toFixed(2);
+        $("nmbRange").value = state.nmb;
+        if (document.activeElement !== $("notasTargetNum")) $("notasTargetNum").value = state.baseTarget.toFixed(2);
+        if (document.activeElement !== $("notasNmbNum")) $("notasNmbNum").value = state.nmb.toFixed(2);
 
-        if (!passedPau) {
-          simSpecVal.textContent = "—";
-          simSpecVal.className = "value bad";
-          simMsg.textContent = `Con un ${fmt(simCfg, 2)} en Fase General suspendes la PAU (tu Nota de Acceso es ${fmt(simNa, 2)} y el mínimo es 5,00). Necesitas al menos un ${fmt(cfgFloor, 2)} en General.`;
-        } else if (remSim <= EPS) {
-          simSpecVal.textContent = "0,00";
-          simSpecVal.className = "value good";
-          simMsg.textContent = `¡Objetivo alcanzado solo con la Fase General! Te sobran ${fmt(-remSim, 2)} puntos respecto al corte.`;
-        } else if (wSum === 0) {
-          simSpecVal.textContent = "—";
-          simSpecVal.className = "value bad";
-          simMsg.textContent = `Te faltan ${fmt(remSim, 2)} puntos y no tienes específicas activas. Sube la Fase General hasta ${fmt(cfgOnly, 2)}.`;
+        $("marginBtn").classList.toggle("active", state.marginOn);
+        $("troncalToggle").checked = state.troncal;
+        $("troncalToggleNotas").checked = state.troncal;
+        $("e1LinkedTag").style.display = state.troncal ? "inline-block" : "none";
+        $("notasE1LinkedTag").style.display = state.troncal ? "inline-block" : "none";
+        $("troncalSubTag").style.display = state.troncal ? "inline-block" : "none";
+        $("rowCooficial").style.display = state.exams === 5 ? "block" : "none";
+
+        // Bachillerato estimator
+        $("bach1Range").value = state.bach1;
+        $("bach2Range").value = state.bach2;
+        $("bach1Val").textContent = fmt2(state.bach1);
+        $("bach2Val").textContent = fmt2(state.bach2);
+        $("bachCalcOut").textContent = fmt2((state.bach1 + state.bach2) / 2);
+
+        // Buttons active states
+        document.querySelectorAll("#examsGroup .seg-btn, #notasExamsGroup .seg-btn").forEach((b) =>
+          b.classList.toggle("active", parseInt(b.dataset.exams, 10) === state.exams)
+        );
+        document.querySelectorAll("#weightAGroup .seg-btn, #notasWeightAGroup .seg-btn").forEach((b) =>
+          b.classList.toggle("active", parseFloat(b.dataset.a) === state.a)
+        );
+        document.querySelectorAll("#weightBGroup .seg-btn, #notasWeightBGroup .seg-btn").forEach((b) =>
+          b.classList.toggle("active", parseFloat(b.dataset.b) === state.b)
+        );
+        document.querySelectorAll("#stressGroup .stress-btn").forEach((b) =>
+          b.classList.toggle("active", b.dataset.stress === state.stress)
+        );
+        document.querySelectorAll("#presetChips .chip[data-val]").forEach((b) =>
+          b.classList.toggle("active", Math.abs(parseFloat(b.dataset.val) - state.baseTarget) < 0.005 && state.careerName === b.dataset.name)
+        );
+
+        // Labels & CCAA links
+        $("careerTag").textContent = state.careerName ? `🎯 ${state.careerName}` : "";
+        $("notasCareerLabel").textContent = state.careerName ? `🎯 ${state.careerName}` : (state.marginOn ? "Con +0,25 margen" : "Sobre 14,000");
+        $("marginHint").textContent = state.marginOn
+          ? `Base ${fmt2(state.baseTarget)} + 0,25 margen = ${fmt3(effectiveTarget)}`
+          : "Sobre 14,000 puntos";
+        $("nmbContrib").textContent = `Te aporta ya ${fmt3(0.6 * state.nmb)} puntos fijos`;
+        $("fgWeightHint").textContent = `Cada examen pesa +${fmt2(0.4 / state.exams)} pts por punto`;
+        renderCcaaLinks();
+
+        // Inverse Verdict
+        const res = computeScenario(effectiveTarget, state.nmb, state.a, state.b, state.stress);
+        $("verdictCard").className = `verdict ${res.status}`;
+        $("verdictBadge").textContent = res.badge;
+        $("targetDisplay").textContent = `Objetivo: ${fmt3(effectiveTarget)}`;
+        $("verdictMain").textContent = res.main;
+        $("verdictDesc").textContent = res.desc;
+        $("metricCeiling").textContent = fmt3(res.ceiling);
+        $("metricBuffer").textContent = res.buffer >= 0 ? `+${fmt3(res.buffer)}` : fmt3(res.buffer);
+        $("metricNeededPts").textContent = fmt3(res.neededPts);
+
+        if (!state.simFgTouched) {
+          state.simFg = Math.round(res.uniformVal * 20) / 20;
+        }
+        $("simFgRange").value = state.simFg;
+        $("simE1Range").value = state.simE1;
+        $("simFgVal").textContent = fmt2(state.simFg);
+        $("simE1Val").textContent = fmt2(state.simE1);
+        $("simALabel").textContent = `×${fmt2(state.a).slice(0, 3)}`;
+        $("e1Warn").style.display = state.simE1 < 5.0 && state.a > 0 ? "inline-block" : "none";
+
+        const u = computeUnequal(effectiveTarget);
+        $("e2ResultBox").className = `e2-result ${u.cls}`;
+        $("e2Big").textContent = u.big;
+        $("e2Sub").textContent = u.sub;
+
+        // Nota por nota sync & render
+        const s = state.subjects;
+        if (state.troncal) s.e1 = s.troncal;
+
+        const subPairs = [
+          ["subLengua", "numLengua", s.lengua],
+          ["subHistoria", "numHistoria", s.historia],
+          ["subIdioma", "numIdioma", s.idioma],
+          ["subTroncal", "numTroncal", s.troncal],
+          ["subCooficial", "numCooficial", s.cooficial],
+          ["rangeE1Notas", "numE1", s.e1],
+          ["rangeE2Notas", "numE2", s.e2]
+        ];
+        subPairs.forEach(([rId, nId, val]) => {
+          $(rId).value = val;
+          if (document.activeElement !== $(nId)) $(nId).value = Number(val).toFixed(2);
+        });
+
+        const nRes = computeNotasMode(effectiveTarget);
+        $("notasVerdictCard").className = `verdict ${nRes.status}`;
+        $("notasVerdictBadge").textContent = nRes.badge;
+        $("notasTargetBadge").textContent = `Objetivo: ${fmt3(effectiveTarget)}`;
+        $("notasTotalMain").innerHTML = `${fmt3(nRes.total)} <span style="font-size:1.15rem; font-weight:700; opacity:0.8;">/ 14</span>`;
+        $("notasVerdictDesc").textContent = nRes.desc;
+        $("notasBachPts").textContent = fmt3(nRes.bachPts);
+        $("notasFgPts").textContent = fmt3(nRes.fgPts);
+        $("notasSpecPts").textContent = `+${fmt3(nRes.specPts)}`;
+        $("fgCalcAvg").textContent = fmt2(nRes.fgAvg);
+        $("fgCalcAvgBig").textContent = fmt2(nRes.fgAvg);
+        $("naCalcOut").textContent = fmt3(nRes.na);
+
+        const e1Pill = $("e1PtsPill");
+        if (state.a === 0) {
+          e1Pill.textContent = "Sin peso (×0,0)";
+          e1Pill.className = "pts-pill zero";
+        } else if (nRes.e1Score < 5.0) {
+          e1Pill.textContent = "⚠️ < 5,00 → +0,000 pts";
+          e1Pill.className = "pts-pill zero";
         } else {
-          const mReq = remSim / wSum;
-          if (mReq > 10 + EPS) {
-            const minCfg10 = Math.max(cfgFloor, (obj - naBase - 10.0 * wSum) / 0.4);
-            simSpecVal.textContent = "> 10";
-            simSpecVal.className = "value bad";
-            barSpecPoints = 10.0 * wSum;
-            simMsg.textContent = minCfg10 <= 10 + EPS
-              ? `No llegas ni sacando un 10 en ${specLabel()} (te quedarías en ${fmt(simNa + barSpecPoints, 2)}). Sube la Fase General al menos a ${fmt(minCfg10, 2)}.`
-              : `Incluso con 10 en todo te quedarías en ${fmt(simNa + barSpecPoints, 2)} (por debajo de ${fmt(obj, 3)}).`;
-          } else if (mReq < 5.0 - EPS) {
-            const oneOk = 5.0 * maxW >= remSim - EPS;
-            simSpecVal.textContent = "5,00";
-            simSpecVal.className = "value good";
-            barSpecPoints = oneOk ? 5.0 * maxW : 5.0 * wSum;
-            simMsg.textContent = oneOk
-              ? `Solo necesitas ${fmt(remSim, 2)} puntos extra: aprobando (5,00) una específica de ${fmt(maxW, 1)} ya sumas ${fmt(5.0 * maxW, 2)} y llegas.`
-              : `Necesitas ${fmt(remSim, 2)} puntos extra: aprobando (5,00) ambas específicas ya sumas ${fmt(5.0 * wSum, 2)} y superas el corte.`;
-          } else {
-            simSpecVal.textContent = fmt(mReq, 2);
-            simSpecVal.className = "value";
-            barSpecPoints = remSim;
-            simMsg.textContent = `Con ${fmt(simCfg, 2)} en Fase General necesitas un ${fmt(mReq, 2)} de media en ${specLabel()} para clavar el ${fmt(obj, 3)}.`;
-          }
+          e1Pill.textContent = `+${fmt3(nRes.e1Pts)} pts`;
+          e1Pill.className = "pts-pill";
         }
 
-        // Barra visual (sobre 14)
-        const naPct = clamp((simNa / 14) * 100, 0, 100);
-        const specPct = clamp((barSpecPoints / 14) * 100, 0, 100 - naPct);
-        const targetPct = clamp((obj / 14) * 100, 0, 99.5);
-        barNa.style.width = `${naPct}%`;
-        barSpec.style.left = `${naPct}%`;
-        barSpec.style.width = `${specPct}%`;
-        barTarget.style.left = `${targetPct}%`;
-        barTargetLabel.textContent = `Objetivo: ${fmt(obj, 3)}`;
+        const e2Pill = $("e2PtsPill");
+        if (state.b === 0) {
+          e2Pill.textContent = "Sin peso (×0,0)";
+          e2Pill.className = "pts-pill zero";
+        } else if (nRes.e2Score < 5.0) {
+          e2Pill.textContent = "⚠️ < 5,00 → +0,000 pts";
+          e2Pill.className = "pts-pill zero";
+        } else {
+          e2Pill.textContent = `+${fmt3(nRes.e2Pts)} pts`;
+          e2Pill.className = "pts-pill";
+        }
 
-        // 4. Caja "Dónde te renta más estudiar"
-        const fgImpact = 0.4 / exams;
-        const ratio = (0.2 / fgImpact).toFixed(1).replace(".0", "").replace(".", ",");
-        tipBox.innerHTML = `<strong>Dónde te renta más estudiar:</strong> subir <strong>+1 punto</strong> en una específica de <strong>0,2</strong> te suma <strong>+0,20</strong> en tu nota final. En cambio, subir +1 punto en una asignatura de la Fase General (${exams} exámenes) solo te suma <strong>+${fmt(fgImpact, 2)}</strong>. Cada hora en una de 0,2 vale <strong>${ratio}× más</strong>.`;
-
+        renderAdvice();
+        renderCompare(res, effectiveTarget);
         saveState();
       }
 
-      // Eventos inputs numéricos y sliders
-      objRange.addEventListener("input", () => {
-        state.obj = clamp(Number(objRange.value), 5, 14);
-        objInput.value = fmt(state.obj, 3);
-        render();
-      });
+      /* ============ GENERADOR DE TARJETA CANVAS ============ */
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
 
-      objInput.addEventListener("input", () => {
-        const n = parseNum(objInput.value);
-        if (n === null) return;
-        state.obj = clamp(n, 5, 14);
-        objRange.value = state.obj;
-        render();
-      });
-
-      objInput.addEventListener("blur", () => {
-        const n = parseNum(objInput.value);
-        state.obj = n === null ? state.obj : clamp(n, 5, 14);
-        objInput.value = fmt(state.obj, 3);
-        objRange.value = state.obj;
-        render();
-      });
-
-      nmbRange.addEventListener("input", () => {
-        state.nmb = clamp(Number(nmbRange.value), 5, 10);
-        nmbInput.value = fmt(state.nmb, 2);
-        render();
-      });
-
-      nmbInput.addEventListener("input", () => {
-        const n = parseNum(nmbInput.value);
-        if (n === null) return;
-        state.nmb = clamp(n, 5, 10);
-        nmbRange.value = state.nmb;
-        render();
-      });
-
-      nmbInput.addEventListener("blur", () => {
-        const n = parseNum(nmbInput.value);
-        state.nmb = n === null ? state.nmb : clamp(n, 5, 10);
-        nmbInput.value = fmt(state.nmb, 2);
-        nmbRange.value = state.nmb;
-        render();
-      });
-
-      simRange.addEventListener("input", () => {
-        state.simCfg = clamp(Number(simRange.value), 4, 10);
-        render();
-      });
-
-      w1Buttons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.a = Number(btn.dataset.val);
-          syncControls();
-          render();
-        });
-      });
-
-      w2Buttons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.b = Number(btn.dataset.val);
-          syncControls();
-          render();
-        });
-      });
-
-      examButtons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.exams = Number(btn.dataset.val);
-          syncControls();
-          render();
-        });
-      });
-
-      // Botón compartir (compatible con file:// en Safari y con https:// en internet)
-      shareBtn.addEventListener("click", async () => {
-        const wSum = state.a + state.b;
-        const naBase = 0.6 * state.nmb;
-        const maxReachable = naBase + 4.0 + 10.0 * wSum;
-        const xBalanced = (state.obj - naBase) / (0.4 + wSum);
-
-        let text = "";
-        if (state.obj > maxReachable + EPS) {
-          text = `Con mi media de ${fmt(state.nmb, 2)} mi nota techo en la PAU es ${fmt(maxReachable, 3)} (buscando un ${fmt(state.obj, 3)}).`;
-        } else if (wSum === 0 || xBalanced < 5.0 - EPS) {
-          const cfgOnly = Math.max(4.0, (5.0 - naBase) / 0.4, (state.obj - naBase) / 0.4);
-          text = `Para llegar al ${fmt(state.obj, 3)} con un ${fmt(state.nmb, 2)} de media necesito un ${fmt(cfgOnly, 2)} en la Fase General de la PAU.`;
-        } else {
-          text = `Para llegar al ${fmt(state.obj, 3)} con un ${fmt(state.nmb, 2)} de media necesito sacar un ${fmt(xBalanced, 2)} en la PAU.`;
-        }
-
-        if (window.location.protocol.startsWith("http")) {
-          text += `\nCompruébalo aquí: ${window.location.href}`;
-        }
-
-        let copied = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-            copied = true;
+      function wrapLines(ctx, text, maxWidth, maxLines) {
+        const words = String(text).split(" ");
+        const lines = [];
+        let line = "";
+        for (let i = 0; i < words.length; i++) {
+          const test = line ? line + " " + words[i] : words[i];
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = words[i];
+            if (lines.length === maxLines - 1) {
+              const rest = words.slice(i).join(" ");
+              let clipped = rest;
+              while (ctx.measureText(clipped + "…").width > maxWidth && clipped.length > 4) {
+                clipped = clipped.slice(0, -1);
+              }
+              lines.push(clipped === rest ? clipped : clipped + "…");
+              return lines;
+            }
+          } else {
+            line = test;
           }
-        } catch (_) {}
-
-        if (!copied) {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          try { copied = document.execCommand("copy"); } catch (_) {}
-          document.body.removeChild(ta);
         }
+        if (line) lines.push(line);
+        return lines;
+      }
 
-        shareBtn.textContent = copied ? "¡Copiado! Pégalo en WhatsApp o Instagram" : "No se pudo copiar automáticamente";
-        shareBtn.classList.toggle("copied", copied);
-        setTimeout(() => {
-          shareBtn.textContent = "Compartir mi objetivo";
-          shareBtn.classList.remove("copied");
-        }, 2400);
+      function drawCardCanvas() {
+        const isStory = cardRatio === "9x16";
+        const isDark = cardStyle === "dark";
+        const isNotas = state.mode === "notas";
+        const W = 1080;
+        const H = isStory ? 1920 : 1080;
+        const cardCanvas = $("cardCanvas");
+        cardCanvas.width = W;
+        cardCanvas.height = H;
+        const ctx = cardCanvas.getContext("2d");
+
+        const effectiveTarget = getEffectiveTarget();
+        const res = computeScenario(effectiveTarget, state.nmb, state.a, state.b, state.stress);
+        const nRes = computeNotasMode(effectiveTarget);
+        const unequal = computeUnequal(effectiveTarget);
+
+        const heroStatus = isNotas ? nRes.status : res.status;
+        const heroBadge = isNotas ? nRes.badge : res.badge;
+        const heroMain = isNotas ? `${fmt3(nRes.total)} / 14` : res.main;
+        const heroDesc = isNotas ? nRes.desc : res.desc;
+
+        const rawLabel = $("planNameInput").value.trim() || state.careerName || "Mi Objetivo PAU";
+        const careerLabel = rawLabel.length > 26 ? rawLabel.slice(0, 25) + "…" : rawLabel;
+
+        const pal = isDark
+          ? {
+              bg1: "#090f1e", bg2: "#162547",
+              glow1: "rgba(59, 130, 246, 0.28)", glow2: "rgba(124, 58, 237, 0.22)",
+              cardBg: "rgba(255, 255, 255, 0.065)", cardBorder: "rgba(255, 255, 255, 0.14)",
+              text: "#f8fafc", muted: "#94a3b8", accent: "#60a5fa",
+              pillBg: "rgba(59, 130, 246, 0.18)", pillText: "#93c5fd"
+            }
+          : {
+              bg1: "#f8fafc", bg2: "#e0ecff",
+              glow1: "rgba(37, 99, 235, 0.14)", glow2: "rgba(124, 58, 237, 0.10)",
+              cardBg: "rgba(255, 255, 255, 0.88)", cardBorder: "rgba(15, 23, 42, 0.10)",
+              text: "#0f172a", muted: "#475569", accent: "#2563eb",
+              pillBg: "rgba(37, 99, 235, 0.12)", pillText: "#1d4ed8"
+            };
+
+        const statusColors = {
+          green: { bg: isDark ? "rgba(16,185,129,0.22)" : "#d1fae5", border: "#10b981", text: isDark ? "#6ee7b7" : "#065f46" },
+          yellow: { bg: isDark ? "rgba(245,158,11,0.22)" : "#fef3c7", border: "#f59e0b", text: isDark ? "#fcd34d" : "#92400e" },
+          orange: { bg: isDark ? "rgba(249,115,22,0.22)" : "#ffedd5", border: "#f97316", text: isDark ? "#fdba74" : "#9a3412" },
+          red: { bg: isDark ? "rgba(239,68,68,0.24)" : "#fee2e2", border: "#ef4444", text: isDark ? "#fca5a5" : "#991b1b" }
+        };
+        const st = statusColors[heroStatus] || statusColors.yellow;
+
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, pal.bg1);
+        grad.addColorStop(1, pal.bg2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        const g1 = ctx.createRadialGradient(W * 0.18, H * 0.22, 20, W * 0.18, H * 0.22, 460);
+        g1.addColorStop(0, pal.glow1); g1.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(W * 0.85, H * 0.78, 20, W * 0.85, H * 0.78, 520);
+        g2.addColorStop(0, pal.glow2); g2.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+        const fontBase = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const topBadgeY = isStory ? 330 : 78;
+        const titleY = isStory ? 430 : 158;
+        const targetY = isStory ? 515 : 222;
+        const heroY = isStory ? 600 : 276;
+        const heroH = isStory ? 430 : 320;
+        const gridY = isStory ? 1080 : 630;
+        const boxH = isStory ? 175 : 138;
+        const boxGapY = isStory ? 26 : 22;
+        const footerY = isStory ? 1630 : 1012;
+
+        const topText = state.ccaa && CCAA_DATA[state.ccaa]
+          ? `${isNotas ? "SIMULACIÓN PAU" : "OBJETIVO PAU"} · ${CCAA_DATA[state.ccaa].name.toUpperCase()}`
+          : (isNotas ? "SIMULACIÓN PAU · NOTA POR NOTA" : "OBJETIVO PAU · SELECTIVIDAD");
+        ctx.font = `700 24px ${fontBase}`;
+        const pillW = Math.min(860, ctx.measureText(topText).width + 64);
+        drawRoundRect(ctx, (W - pillW) / 2, topBadgeY - 26, pillW, 52, 26);
+        ctx.fillStyle = pal.pillBg; ctx.fill();
+        ctx.fillStyle = pal.pillText; ctx.fillText(topText, W / 2, topBadgeY);
+
+        ctx.fillStyle = pal.text;
+        ctx.font = `900 ${isStory ? 64 : 54}px ${fontBase}`;
+        ctx.fillText(careerLabel, W / 2, titleY);
+
+        const marginText = state.marginOn ? " (+0,25 margen)" : "";
+        ctx.fillStyle = pal.muted;
+        ctx.font = `600 ${isStory ? 34 : 30}px ${fontBase}`;
+        ctx.fillText(`Nota de corte objetivo: ${fmt3(effectiveTarget)}${marginText}`, W / 2, targetY);
+
+        const padX = 72;
+        const cardW = W - padX * 2;
+        drawRoundRect(ctx, padX, heroY, cardW, heroH, 38);
+        ctx.fillStyle = st.bg; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = st.border; ctx.stroke();
+
+        const badgeStr = heroBadge.toUpperCase();
+        ctx.font = `800 24px ${fontBase}`;
+        const bW = Math.min(cardW - 80, ctx.measureText(badgeStr).width + 54);
+        const bY = heroY + (isStory ? 64 : 50);
+        drawRoundRect(ctx, (W - bW) / 2, bY - 24, bW, 48, 24);
+        ctx.fillStyle = isDark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.75)"; ctx.fill();
+        ctx.fillStyle = st.text; ctx.fillText(badgeStr, W / 2, bY);
+
+        const mainSize = heroMain.length > 7 ? (isStory ? 96 : 78) : (isStory ? 152 : 122);
+        ctx.font = `900 ${mainSize}px ${fontBase}`;
+        ctx.fillStyle = st.text;
+        ctx.fillText(heroMain, W / 2, heroY + (isStory ? 205 : 158));
+
+        ctx.font = `600 ${isStory ? 29 : 25}px ${fontBase}`;
+        ctx.fillStyle = st.text;
+        const descLines = wrapLines(ctx, heroDesc, cardW - 90, 2);
+        const descStartY = heroY + (isStory ? 325 : 244);
+        descLines.forEach((ln, idx) => ctx.fillText(ln, W / 2, descStartY + idx * (isStory ? 38 : 32)));
+
+        const boxGapX = 28;
+        const boxW = (cardW - boxGapX) / 2;
+        const metrics = isNotas
+          ? [
+              { label: "BACHILLERATO (60%)", val: fmt2(state.nmb), sub: `Aporta ${fmt3(nRes.bachPts)} pts` },
+              { label: "FASE GENERAL (40%)", val: fmt2(nRes.fgAvg), sub: `Aporta ${fmt3(nRes.fgPts)} pts (${state.exams} ex.)` },
+              { label: `ESPECÍFICA 1 (×${fmt2(state.a).slice(0, 3)})`, val: fmt2(nRes.e1Score), sub: `+${fmt3(nRes.e1Pts)} pts` },
+              { label: `ESPECÍFICA 2 (×${fmt2(state.b).slice(0, 3)})`, val: fmt2(nRes.e2Score), sub: `+${fmt3(nRes.e2Pts)} pts` }
+            ]
+          : [
+              { label: "BACHILLERATO (60%)", val: fmt2(state.nmb), sub: `Aporta ${fmt3(0.6 * state.nmb)} pts fijos` },
+              { label: "TU TECHO MÁXIMO", val: fmt3(res.ceiling), sub: res.buffer >= 0 ? `Margen: +${fmt3(res.buffer)}` : `Faltan: ${fmt3(Math.abs(res.buffer))}` },
+              { label: "EXÁMENES Y PESOS", val: `×${fmt2(state.a).slice(0, 3)}  ·  ×${fmt2(state.b).slice(0, 3)}`, sub: `${state.exams} exámenes FG${state.troncal ? " · Troncal activa" : ""}` },
+              { label: "REPARTO REAL", val: `FG ${fmt2(state.simFg)} · E1 ${fmt2(state.simE1)}`, sub: unequal.e2Short }
+            ];
+
+        metrics.forEach((m, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const bx = padX + col * (boxW + boxGapX);
+          const by = gridY + row * (boxH + boxGapY);
+
+          drawRoundRect(ctx, bx, by, boxW, boxH, 26);
+          ctx.fillStyle = pal.cardBg; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = pal.cardBorder; ctx.stroke();
+
+          ctx.fillStyle = pal.muted;
+          ctx.font = `700 ${isStory ? 22 : 19}px ${fontBase}`;
+          ctx.fillText(m.label, bx + boxW / 2, by + (isStory ? 40 : 32));
+
+          ctx.fillStyle = pal.text;
+          const valFont = m.val.length > 13 ? (isStory ? 34 : 29) : (isStory ? 46 : 38);
+          ctx.font = `800 ${valFont}px ${fontBase}`;
+          ctx.fillText(m.val, bx + boxW / 2, by + (isStory ? 96 : 75));
+
+          ctx.fillStyle = pal.accent;
+          ctx.font = `600 ${isStory ? 23 : 20}px ${fontBase}`;
+          ctx.fillText(m.sub, bx + boxW / 2, by + (isStory ? 142 : 112));
+        });
+
+        if (isStory) {
+          ctx.fillStyle = pal.muted;
+          ctx.font = `600 26px ${fontBase}`;
+          ctx.fillText("Calcula tu nota PAU gratis en:", W / 2, footerY - 34);
+        }
+        const urlText = "stepbystep140630.github.io/simulador-pau";
+        ctx.font = `700 ${isStory ? 28 : 24}px ${fontBase}`;
+        const uW = ctx.measureText(urlText).width + 54;
+        const uY = isStory ? footerY + 24 : footerY;
+        drawRoundRect(ctx, (W - uW) / 2, uY - 26, uW, 52, 26);
+        ctx.fillStyle = pal.cardBg; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = pal.cardBorder; ctx.stroke();
+        ctx.fillStyle = pal.text;
+        ctx.fillText(urlText, W / 2, uY);
+
+        $("cardPreviewImg").src = cardCanvas.toDataURL("image/png");
+      }
+
+      function showToast(msg) {
+        const t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function applyTheme(theme) {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const active = theme || (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", active);
+        $("themeBtn").textContent = active === "dark" ? "☀️" : "🌙";
+      }
+
+      /* ============ EVENT LISTENERS ============ */
+      // Mode Switcher
+      [$("tabInverso"), $("tabNotas")].forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.mode = tab.dataset.mode;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
       });
 
-      syncControls();
-      render();
+      $("jumpToNotasBtn").addEventListener("click", () => {
+        state.mode = "notas";
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      // Career Search
+      const careerSearch = $("careerSearch");
+      const searchResults = $("searchResults");
+      const clearSearchBtn = $("clearSearchBtn");
+
+      careerSearch.addEventListener("focus", () => renderCareerSearchList(careerSearch.value));
+      careerSearch.addEventListener("input", () => {
+        clearSearchBtn.style.display = careerSearch.value ? "block" : "none";
+        renderCareerSearchList(careerSearch.value);
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        careerSearch.value = "";
+        clearSearchBtn.style.display = "none";
+        searchResults.classList.remove("open");
+      });
+
+      searchResults.addEventListener("click", (e) => {
+        const item = e.target.closest(".search-item");
+        if (!item) return;
+        state.baseTarget = parseFloat(item.dataset.ref);
+        state.careerName = item.dataset.name;
+        state.careerWeightHint = item.dataset.w;
+        careerSearch.value = item.dataset.name;
+        $("planNameInput").value = item.dataset.name;
+        clearSearchBtn.style.display = "block";
+        searchResults.classList.remove("open");
+        state.simFgTouched = false;
+        renderAll();
+        showToast(`${item.dataset.name} cargada (~${fmt2(state.baseTarget)} orientativa)`);
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".search-wrap")) searchResults.classList.remove("open");
+      });
+
+      // CCAA selector
+      $("ccaaSelect").addEventListener("change", () => {
+        state.ccaa = $("ccaaSelect").value;
+        const info = CCAA_DATA[state.ccaa];
+        if (info && (info.exams === 4 || info.exams === 5)) {
+          state.exams = info.exams;
+          showToast(`${info.name}: ajustado a ${info.exams} exámenes en Fase General`);
+        }
+        renderAll();
+      });
+
+      // Target & NMB
+      $("targetRange").addEventListener("input", () => {
+        state.baseTarget = parseFloat($("targetRange").value);
+        state.simFgTouched = false;
+        renderAll();
+      });
+
+      [$("targetNum"), $("notasTargetNum")].forEach((el) => {
+        el.addEventListener("input", () => {
+          const v = parseFloat(el.value);
+          if (!isNaN(v)) {
+            state.baseTarget = clamp(v, 5, 14);
+            state.simFgTouched = false;
+            renderAll();
+          }
+        });
+      });
+
+      $("nmbRange").addEventListener("input", () => {
+        state.nmb = parseFloat($("nmbRange").value);
+        state.simFgTouched = false;
+        renderAll();
+      });
+
+      [$("nmbNum"), $("notasNmbNum")].forEach((el) => {
+        el.addEventListener("input", () => {
+          const v = parseFloat(el.value);
+          if (!isNaN(v)) {
+            state.nmb = clamp(v, 5, 10);
+            state.simFgTouched = false;
+            renderAll();
+          }
+        });
+      });
+
+      // Presets & margin
+      document.querySelectorAll("#presetChips .chip[data-val]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.baseTarget = parseFloat(btn.dataset.val);
+          state.careerName = btn.dataset.name;
+          const found = CAREERS_DB.find((c) => c.name === btn.dataset.name);
+          state.careerWeightHint = found ? found.weights : "";
+          careerSearch.value = btn.dataset.name;
+          clearSearchBtn.style.display = "block";
+          $("planNameInput").value = btn.dataset.name;
+          state.simFgTouched = false;
+          renderAll();
+        });
+      });
+
+      $("marginBtn").addEventListener("click", () => {
+        state.marginOn = !state.marginOn;
+        state.simFgTouched = false;
+        renderAll();
+      });
+
+      // Bachillerato estimator
+      [$("bach1Range"), $("bach2Range")].forEach(() => {
+        const handler = () => {
+          state.bach1 = parseFloat($("bach1Range").value);
+          state.bach2 = parseFloat($("bach2Range").value);
+          state.nmb = Math.round(((state.bach1 + state.bach2) / 2) * 100) / 100;
+          state.simFgTouched = false;
+          renderAll();
+        };
+        $("bach1Range").addEventListener("input", handler);
+        $("bach2Range").addEventListener("input", handler);
+      });
+
+      // Exams & Weights (both views synced)
+      document.querySelectorAll("#examsGroup .seg-btn, #notasExamsGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.exams = parseInt(btn.dataset.exams, 10);
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("#weightAGroup .seg-btn, #notasWeightAGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.a = parseFloat(btn.dataset.a);
+          state.simFgTouched = false;
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll("#weightBGroup .seg-btn, #notasWeightBGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.b = parseFloat(btn.dataset.b);
+          state.simFgTouched = false;
+          renderAll();
+        });
+      });
+
+      [$("troncalToggle"), $("troncalToggleNotas")].forEach((el) => {
+        el.addEventListener("change", () => {
+          state.troncal = el.checked;
+          if (state.troncal) {
+            state.subjects.e1 = state.subjects.troncal;
+            state.simE1 = state.subjects.troncal;
+          }
+          renderAll();
+        });
+      });
+
+      // Nota por nota inputs (sliders + number boxes)
+      const subjectBindings = [
+        ["subLengua", "numLengua", "lengua"],
+        ["subHistoria", "numHistoria", "historia"],
+        ["subIdioma", "numIdioma", "idioma"],
+        ["subTroncal", "numTroncal", "troncal"],
+        ["subCooficial", "numCooficial", "cooficial"],
+        ["rangeE1Notas", "numE1", "e1"],
+        ["rangeE2Notas", "numE2", "e2"]
+      ];
+
+      subjectBindings.forEach(([rId, nId, key]) => {
+        $(rId).addEventListener("input", () => {
+          const val = parseFloat($(rId).value);
+          state.subjects[key] = val;
+          if (key === "troncal" && state.troncal) { state.subjects.e1 = val; state.simE1 = val; }
+          if (key === "e1" && state.troncal) { state.subjects.troncal = val; state.simE1 = val; }
+          renderAll();
+        });
+        $(nId).addEventListener("input", () => {
+          const val = parseFloat($(nId).value);
+          if (!isNaN(val)) {
+            const c = clamp(val, 0, 10);
+            state.subjects[key] = c;
+            if (key === "troncal" && state.troncal) { state.subjects.e1 = c; state.simE1 = c; }
+            if (key === "e1" && state.troncal) { state.subjects.troncal = c; state.simE1 = c; }
+            renderAll();
+          }
+        });
+      });
+
+      // Fill minimum needed in Nota por Nota
+      $("fillNeededNotasBtn").addEventListener("click", () => {
+        const res = computeScenario(getEffectiveTarget(), state.nmb, state.a, state.b, "normal");
+        const v = Math.round(clamp(res.uniformVal, 4, 10) * 100) / 100;
+        state.subjects = { lengua: v, historia: v, idioma: v, troncal: v, cooficial: v, e1: v, e2: v };
+        renderAll();
+        showToast(`Exámenes rellenados con ${fmt2(v)} para clavarlo`);
+      });
+
+      // Stress test & unequal sim
+      document.querySelectorAll("#stressGroup .stress-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.stress = btn.dataset.stress;
+          renderAll();
+        });
+      });
+
+      $("simFgRange").addEventListener("input", () => {
+        state.simFg = parseFloat($("simFgRange").value);
+        state.simFgTouched = true;
+        renderAll();
+      });
+
+      $("simE1Range").addEventListener("input", () => {
+        state.simE1 = parseFloat($("simE1Range").value);
+        if (state.troncal) state.subjects.troncal = state.simE1;
+        renderAll();
+      });
+
+      $("syncBalancedBtn").addEventListener("click", () => {
+        const res = computeScenario(getEffectiveTarget(), state.nmb, state.a, state.b, "normal");
+        state.simFg = Math.round(res.uniformVal * 20) / 20;
+        state.simE1 = Math.round(res.uniformVal * 20) / 20;
+        state.simFgTouched = false;
+        renderAll();
+      });
+
+      // Plan A vs Plan B
+      $("savePlanABtn").addEventListener("click", () => {
+        const effectiveTarget = getEffectiveTarget();
+        const res = computeScenario(effectiveTarget, state.nmb, state.a, state.b, state.stress);
+        state.planA = {
+          name: $("planNameInput").value.trim() || state.careerName || `Plan A (${fmt2(effectiveTarget)})`,
+          target: effectiveTarget,
+          main: res.main,
+          ceiling: res.ceiling,
+          status: res.status,
+          badge: res.badge
+        };
+        renderAll();
+        showToast("Plan A guardado. Cambia la carrera para probar tu Plan B.");
+      });
+
+      $("clearPlanABtn").addEventListener("click", () => {
+        state.planA = null;
+        renderAll();
+      });
+
+      // Share link
+      $("shareBtn").addEventListener("click", async () => {
+        const effectiveTarget = getEffectiveTarget();
+        const res = computeScenario(effectiveTarget, state.nmb, state.a, state.b, "normal");
+        const nRes = computeNotasMode(effectiveTarget);
+        const baseUrl = window.location.origin + window.location.pathname;
+        const params = new URLSearchParams({
+          obj: state.baseTarget.toFixed(2),
+          nmb: state.nmb.toFixed(2),
+          a: state.a,
+          b: state.b,
+          ex: state.exams,
+          m: state.marginOn ? "1" : "0",
+          tr: state.troncal ? "1" : "0",
+          mode: state.mode
+        });
+        const label = $("planNameInput").value.trim() || state.careerName;
+        if (label) params.set("name", label);
+
+        const shareUrl = `${baseUrl}?${params.toString()}`;
+        const titlePart = label ? ` (${label})` : "";
+        const text = state.mode === "notas"
+          ? `🎯 Mi simulación PAU${titlePart}: ${fmt3(nRes.total)} / 14 (corte ${fmt3(effectiveTarget)})\n📚 Bachillerato: ${fmt2(state.nmb)} · FG: ${fmt2(nRes.fgAvg)}\n\nCalcula la tuya aquí:\n${shareUrl}`
+          : `🎯 Mi objetivo PAU${titlePart}: ${fmt3(effectiveTarget)}\n📚 Media Bachillerato: ${fmt2(state.nmb)}\n📊 Media necesaria en exámenes: ${res.main} (techo ${fmt3(res.ceiling)})\n\nCalcula el tuyo aquí:\n${shareUrl}`;
+
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Texto y enlace copiados");
+        } catch (_) {
+          prompt("Copia tu objetivo y enlace:", text);
+        }
+      });
+
+      // Card Modal
+      $("openCardBtn").addEventListener("click", () => {
+        drawCardCanvas();
+        $("cardModal").classList.add("open");
+      });
+
+      $("closeCardModalBtn").addEventListener("click", () => $("cardModal").classList.remove("open"));
+      $("cardModal").addEventListener("click", (e) => { if (e.target === $("cardModal")) $("cardModal").classList.remove("open"); });
+
+      document.querySelectorAll("#cardRatioGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cardRatio = btn.dataset.ratio;
+          document.querySelectorAll("#cardRatioGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.ratio === cardRatio));
+          drawCardCanvas();
+        });
+      });
+
+      document.querySelectorAll("#cardStyleGroup .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cardStyle = btn.dataset.style;
+          document.querySelectorAll("#cardStyleGroup .seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.style === cardStyle));
+          drawCardCanvas();
+        });
+      });
+
+      function triggerDownloadPng() {
+        const a = document.createElement("a");
+        const cleanName = ($("planNameInput").value.trim() || state.careerName || "objetivo").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        a.download = `pau-${cleanName}-${cardRatio}.png`;
+        a.href = $("cardCanvas").toDataURL("image/png");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast("Tarjeta PNG descargada");
+      }
+
+      $("downloadCardBtn").addEventListener("click", triggerDownloadPng);
+
+      $("shareCardBtn").addEventListener("click", async () => {
+        try {
+          const blob = await new Promise((resolve) => $("cardCanvas").toBlob(resolve, "image/png"));
+          const file = new File([blob], `objetivo-pau-${cardRatio}.png`, { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "Mi objetivo PAU",
+              text: "Calculado con el Simulador Inverso PAU: https://stepbystep140630.github.io/simulador-pau/"
+            });
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+        triggerDownloadPng();
+      });
+
+      // Theme & Reset
+      $("themeBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        state.theme = cur === "dark" ? "light" : "dark";
+        applyTheme(state.theme);
+        saveState();
+      });
+
+      $("resetBtn").addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
+        const keepTheme = state.theme;
+        state = { ...defaultState, subjects: { ...defaultState.subjects }, theme: keepTheme };
+        $("planNameInput").value = "";
+        careerSearch.value = "";
+        clearSearchBtn.style.display = "none";
+        $("sharedBanner").classList.remove("show");
+        if (window.location.search) history.replaceState({}, "", window.location.pathname);
+        renderAll();
+        showToast("Datos reiniciados");
+      });
+
+      $("closeBannerBtn").addEventListener("click", () => $("sharedBanner").classList.remove("show"));
+
+      // Init
+      applyUrlParams();
+      if (state.careerName) {
+        careerSearch.value = state.careerName;
+        clearSearchBtn.style.display = "block";
+      }
+      applyTheme(state.theme);
+      renderAll();
     })();
   </script>
 </body>
