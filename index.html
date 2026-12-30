@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Inverso PAU · Calcula qué nota necesitas</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --green-bg: #ecfdf5;
+      --green-border: #86efac;
+      --green-text: #166534;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #92400e;
+      --red-bg: #fef2f2;
+      --red-border: #fca5a5;
+      --red-text: #991b1b;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px 14px 48px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      padding: 6px 2px 2px;
+      text-align: center;
+    }
+
+    header .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .num-input {
+      width: 96px;
+      padding: 8px 10px;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .num-input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: #cbd5e1;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 3px solid #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+
+    .weights-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .weight-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .weight-box span {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .seg {
+      display: flex;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+    }
+
+    .seg button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .seg button.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Veredicto (semáforo) */
+    .verdict {
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .verdict.green {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    .verdict.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .verdict.red {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .verdict-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .green .dot { background: #16a34a; }
+    .amber .dot { background: #d97706; }
+    .red .dot { background: #dc2626; }
+
+    .verdict p {
+      font-size: 13.5px;
+    }
+
+    .paths {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .path-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .path-card .tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .path-card .big {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .path-card .desc {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Simulador interactivo */
+    .sim-output {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+    }
+
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .metric-box {
+      background: #fff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .metric-box .label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .metric-box .value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .metric-box .value.bad {
+      color: #dc2626;
+    }
+
+    .metric-box .value.good {
+      color: #16a34a;
+    }
+
+    .sim-msg {
+      font-size: 13.5px;
+      color: #1e3a8a;
+      font-weight: 500;
+    }
+
+    .bar-wrap {
+      margin-top: 12px;
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      position: relative;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-na {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: #2563eb;
+      transition: width 0.15s;
+    }
+
+    .bar-spec {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: #60a5fa;
+      transition: left 0.15s, width 0.15s;
+    }
+
+    .bar-target {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 3px;
+      background: #0f172a;
+      border-radius: 2px;
+    }
+
+    /* Truco de estudio */
+    .tip-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: #1e293b;
+      margin-top: 14px;
+    }
+
+    .tip-box strong {
+      color: var(--text);
+    }
+
+    /* Botón compartir */
+    .share-btn {
+      width: 100%;
+      margin-top: 14px;
+      border: none;
+      background: var(--text);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 13px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+
+    .share-btn:active {
+      transform: scale(0.985);
+    }
+
+    .share-btn.copied {
+      background: #16a34a;
+    }
+
+    .footnote {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 4px 10px;
+    }
+
+    @media (max-width: 380px) {
+      .weights-grid {
+        grid-template-columns: 1fr;
+      }
+      .num-input {
+        width: 84px;
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="badge">Versión 1.0 · Gratis</div>
+      <h1>Simulador Inverso PAU</h1>
+      <p>Pon tu nota objetivo y descubre exactamente qué necesitas sacar</p>
+    </header>
+
+    <!-- BLOQUE A: TUS DATOS -->
+    <section class="card" aria-label="Tus datos">
+      <div class="section-title">1. Tus datos</div>
+
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="objInput">Nota de corte objetivo</label>
+            <div class="field-hint">Entre 5,000 y 14,000</div>
+          </div>
+          <input id="objInput" class="num-input" type="text" inputmode="decimal" value="11,850" />
+        </div>
+        <input id="objRange" type="range" min="5" max="14" step="0.05" value="11.85" />
+      </div>
+
+      <div class="field">
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="nmbInput">Media de Bachillerato</label>
+            <div class="field-hint">Real o estimada (5,00 – 10,00)</div>
+          </div>
+          <input id="nmbInput" class="num-input" type="text" inputmode="decimal" value="8,20" />
+        </div>
+        <input id="nmbRange" type="range" min="5" max="10" step="0.05" value="8.20" />
+      </div>
+
+      <div class="field">
+        <div class="field-label" style="margin-bottom: 8px;">Ponderación de tus 2 específicas</div>
+        <div class="weights-grid">
+          <div class="weight-box">
+            <span>Específica 1</span>
+            <div class="seg" id="w1Group">
+              <button type="button" data-val="0.2" class="active">0,2</button>
+              <button type="button" data-val="0.1">0,1</button>
+              <button type="button" data-val="0">No</button>
+            </div>
+          </div>
+          <div class="weight-box">
+            <span>Específica 2</span>
+            <div class="seg" id="w2Group">
+              <button type="button" data-val="0.2" class="active">0,2</button>
+              <button type="button" data-val="0.1">0,1</button>
+              <button type="button" data-val="0">No</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label" style="margin-bottom: 8px;">Exámenes en Fase General</div>
+        <div class="seg" id="examsGroup">
+          <button type="button" data-val="4" class="active">4 exámenes (sin lengua cooficial)</button>
+          <button type="button" data-val="5">5 exámenes (con cooficial)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOQUE B: VEREDICTO INMEDIATO -->
+    <section class="card" aria-label="Tu veredicto">
+      <div class="section-title">2. Tu veredicto</div>
+
+      <div id="verdictBox" class="verdict green">
+        <div class="verdict-head">
+          <span class="dot"></span>
+          <span id="verdictTitle">Alcanzable</span>
+        </div>
+        <p id="verdictText"></p>
+      </div>
+
+      <div class="paths" id="pathsContainer"></div>
+    </section>
+
+    <!-- BLOQUE C: MODO SIMULADOR -->
+    <section class="card" aria-label="Modo simulador">
+      <div class="section-title">3. Modo simulador</div>
+
+      <div class="field" style="margin-bottom: 0;">
+        <div class="field-row">
+          <div>
+            <label class="field-label" for="simRange">Si en la Fase General saco...</label>
+            <div class="field-hint">Mueve la barra para probar escenarios</div>
+          </div>
+          <strong id="simCfgLabel" style="font-size: 20px; color: var(--accent);">7,50</strong>
+        </div>
+        <input id="simRange" type="range" min="4" max="10" step="0.05" value="7.50" />
+      </div>
+
+      <div class="sim-output">
+        <div class="sim-metrics">
+          <div class="metric-box">
+            <div class="label">Nota acceso (/10)</div>
+            <div class="value" id="simNaVal">7,92</div>
+          </div>
+          <div class="metric-box">
+            <div class="label">En específicas</div>
+            <div class="value" id="simSpecVal">9,83</div>
+          </div>
+        </div>
+        <div class="sim-msg" id="simMsg"></div>
+
+        <div class="bar-wrap">
+          <div class="bar-labels">
+            <span>0</span>
+            <span id="barTargetLabel">Objetivo: 11,85</span>
+            <span>14</span>
+          </div>
+          <div class="bar-track" title="Comparativa hasta 14 puntos">
+            <div class="bar-na" id="barNa"></div>
+            <div class="bar-spec" id="barSpec"></div>
+            <div class="bar-target" id="barTarget"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+
+      <button type="button" class="share-btn" id="shareBtn">
+        Compartir mi objetivo
+      </button>
+    </section>
+
+    <p class="footnote">
+      Cálculo orientativo según la fórmula general de la PAU (0,6 × Bachillerato + 0,4 × Fase General + específicas ≥ 5,0). Confirma siempre las ponderaciones exactas de tu comunidad y universidad.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "simulador_pau_v1_state";
+      const EPS = 1e-6;
+
+      const defaults = {
+        obj: 11.85,
+        nmb: 8.20,
+        a: 0.2,
+        b: 0.2,
+        exams: 4,
+        simCfg: 7.50
+      };
+
+      const state = loadState();
+
+      // Referencias DOM
+      const objInput = document.getElementById("objInput");
+      const objRange = document.getElementById("objRange");
+      const nmbInput = document.getElementById("nmbInput");
+      const nmbRange = document.getElementById("nmbRange");
+      const simRange = document.getElementById("simRange");
+      const simCfgLabel = document.getElementById("simCfgLabel");
+      const simNaVal = document.getElementById("simNaVal");
+      const simSpecVal = document.getElementById("simSpecVal");
+      const simMsg = document.getElementById("simMsg");
+      const barNa = document.getElementById("barNa");
+      const barSpec = document.getElementById("barSpec");
+      const barTarget = document.getElementById("barTarget");
+      const barTargetLabel = document.getElementById("barTargetLabel");
+      const verdictBox = document.getElementById("verdictBox");
+      const verdictTitle = document.getElementById("verdictTitle");
+      const verdictText = document.getElementById("verdictText");
+      const pathsContainer = document.getElementById("pathsContainer");
+      const tipBox = document.getElementById("tipBox");
+      const shareBtn = document.getElementById("shareBtn");
+
+      const w1Buttons = Array.from(document.querySelectorAll("#w1Group button"));
+      const w2Buttons = Array.from(document.querySelectorAll("#w2Group button"));
+      const examButtons = Array.from(document.querySelectorAll("#examsGroup button"));
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...defaults };
+          const parsed = JSON.parse(raw);
+          return {
+            obj: clamp(Number(parsed.obj) || defaults.obj, 5, 14),
+            nmb: clamp(Number(parsed.nmb) || defaults.nmb, 5, 10),
+            a: [0, 0.1, 0.2].includes(Number(parsed.a)) ? Number(parsed.a) : defaults.a,
+            b: [0, 0.1, 0.2].includes(Number(parsed.b)) ? Number(parsed.b) : defaults.b,
+            exams: Number(parsed.exams) === 5 ? 5 : 4,
+            simCfg: clamp(Number(parsed.simCfg) || defaults.simCfg, 4, 10)
+          };
+        } catch (_) {
+          return { ...defaults };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function parseNum(str) {
+        const clean = String(str).trim().replace(",", ".");
+        if (clean === "" || clean === ".") return null;
+        const n = Number(clean);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function fmt(n, decimals = 2) {
+        const fixed = Math.abs(n) < 1e-9 ? 0 : n;
+        return fixed.toFixed(decimals).replace(".", ",");
+      }
+
+      function activeCount() {
+        return (state.a > 0 ? 1 : 0) + (state.b > 0 ? 1 : 0);
+      }
+
+      function specLabel() {
+        const count = activeCount();
+        if (count === 0) return "ninguna específica";
+        if (count === 1) return "tu específica activa";
+        return state.a === state.b ? "ambas específicas" : `ambas específicas (${fmt(state.a, 1)} y ${fmt(state.b, 1)})`;
+      }
+
+      function syncControls() {
+        objInput.value = fmt(state.obj, 3);
+        objRange.value = state.obj;
+        nmbInput.value = fmt(state.nmb, 2);
+        nmbRange.value = state.nmb;
+        simRange.value = state.simCfg;
+
+        w1Buttons.forEach((btn) => btn.classList.toggle("active", Number(btn.dataset.val) === state.a));
+        w2Buttons.forEach((btn) => btn.classList.toggle("active", Number(btn.dataset.val) === state.b));
+        examButtons.forEach((btn) => btn.classList.toggle("active", Number(btn.dataset.val) === state.exams));
+      }
+
+      function render() {
+        const { obj, nmb, a, b, exams, simCfg } = state;
+        const wSum = a + b;
+        const maxW = Math.max(a, b);
+        const naBase = 0.6 * nmb;
+        const cfgFloor = Math.max(4.0, (5.0 - naBase) / 0.4);
+        const maxReachable = naBase + 4.0 + 10.0 * wSum;
+        const isReachable = obj <= maxReachable + EPS;
+
+        // 1. Semáforo y Camino 1 (equilibrado)
+        const cfgOnly = Math.max(cfgFloor, (obj - naBase) / 0.4);
+        const xBalanced = (obj - naBase) / (0.4 + wSum);
+
+        let verdictClass = "green";
+        let vTitle = "Objetivo alcanzable con margen";
+        let vText = "";
+
+        if (!isReachable) {
+          verdictClass = "red";
+          const gap = obj - maxReachable;
+          const nmbMin = (obj - 4.0 - 10.0 * wSum) / 0.6;
+          vTitle = "Matemáticamente imposible con estos datos";
+          if (nmbMin <= 10 + EPS) {
+            vText = `Tu nota techo máxima ahora mismo es ${fmt(maxReachable, 3)} (te faltan ${fmt(gap, 3)} puntos). Necesitarías al menos un ${fmt(nmbMin, 2)} de media en Bachillerato para poder llegar.`;
+          } else {
+            vText = `Tu nota techo máxima ahora mismo es ${fmt(maxReachable, 3)}. Ni con un 10 en todo y en Bachillerato alcanzarías ese corte con estas ponderaciones; revisa si puedes ponderar con 0,2.`;
+          }
+        } else if (wSum === 0 || xBalanced < 5.0 - EPS) {
+          if (cfgOnly > 8.5 + EPS) {
+            verdictClass = "amber";
+            vTitle = "Alcanzable, pero exigente";
+            vText = `No te hacen falta específicas si clavas la Fase General, pero necesitas un ${fmt(cfgOnly, 2)} de media en ella.`;
+          } else {
+            verdictClass = "green";
+            vTitle = "Alcanzable con margen";
+            vText = wSum === 0
+              ? `Solo con la Fase General llegas sacando un ${fmt(cfgOnly, 2)} de media.`
+              : `No dependes de las específicas para llegar: te basta un ${fmt(cfgOnly, 2)} en Fase General (y si apruebas específicas, todavía baja más).`;
+          }
+        } else if (xBalanced > 8.5 + EPS) {
+          verdictClass = "amber";
+          vTitle = "Alcanzable, pero exigente";
+          vText = `Para llegar tendrás que moverte por encima del ${fmt(xBalanced, 2)} de media entre Fase General y específicas.`;
+        } else {
+          verdictClass = "green";
+          vTitle = "Objetivo muy alcanzable";
+          vText = `Con notas alrededor del ${fmt(xBalanced, 2)} en tus exámenes ya cumples tu corte de ${fmt(obj, 3)}.`;
+        }
+
+        verdictBox.className = `verdict ${verdictClass}`;
+        verdictTitle.textContent = vTitle;
+        verdictText.textContent = vText;
+
+        // 2. Las 3 tarjetas de caminos
+        const paths = [];
+
+        if (!isReachable) {
+          const minCfgAt10 = Math.max(cfgFloor, (obj - naBase - 10.0 * wSum) / 0.4);
+          paths.push({
+            tag: "Tu nota techo hoy",
+            big: `${fmt(maxReachable, 3)} / 14`,
+            desc: `Es el máximo posible sacando 10 en la Fase General y 10 en ${specLabel()}.`
+          });
+          if (wSum < 0.4) {
+            const maxWith02 = naBase + 4.0 + 4.0;
+            paths.push({
+              tag: "Alternativa",
+              big: `Hasta ${fmt(maxWith02, 3)} con 0,2 + 0,2`,
+              desc: "Elegir dos optativas que ponderen 0,2 es la forma más rápida de subir tu techo."
+            });
+          } else if (minCfgAt10 <= 10.5) {
+            paths.push({
+              tag: "Qué necesitarías",
+              big: `${fmt((obj - 8.0) / 0.6, 2)} en Bachillerato`,
+              desc: "Nota media mínima en Bachillerato para poder alcanzar este corte sacando dieces."
+            });
+          }
+        } else {
+          // Tarjeta 1: Equilibrado
+          if (wSum === 0 || xBalanced < 5.0 - EPS) {
+            paths.push({
+              tag: "Camino equilibrado",
+              big: `${fmt(cfgOnly, 2)} en Fase General`,
+              desc: wSum === 0
+                ? "Has desactivado ambas ponderaciones, así que toda la nota sale de la Fase General."
+                : "Sin contar específicas ya superas el objetivo con esa nota en Fase General."
+            });
+          } else {
+            paths.push({
+              tag: "Camino equilibrado",
+              big: `${fmt(xBalanced, 2)} en todo`,
+              desc: `Sacando la misma nota en la Fase General y en ${specLabel()} llegas exacto.`
+            });
+          }
+
+          // Tarjeta 2: Asegurando 8,5 en específicas
+          if (wSum > 0) {
+            const cfgWith85 = (obj - naBase - 8.5 * wSum) / 0.4;
+            if (cfgWith85 <= cfgFloor + EPS) {
+              paths.push({
+                tag: "Si aseguras 8,5 en específicas",
+                big: `Solo ${fmt(cfgFloor, 2)} en General`,
+                desc: "Con 8,5 en tus específicas activas te basta aprobar la PAU en Fase General."
+              });
+            } else if (cfgWith85 <= 10 + EPS) {
+              paths.push({
+                tag: "Si aseguras 8,5 en específicas",
+                big: `${fmt(cfgWith85, 2)} en Fase General`,
+                desc: `Sacando 8,5 en ${specLabel()} te quitas presión en las asignaturas generales.`
+              });
+            } else {
+              paths.push({
+                tag: "Si aseguras 8,5 en específicas",
+                big: "No te alcanza",
+                desc: "Necesitarías más de un 10 en Fase General; tienes que apuntar más alto en específicas."
+              });
+            }
+          }
+
+          // Tarjeta 3: Pinchando con 6,0 en Fase General
+          const rem6 = obj - (naBase + 0.4 * 6.0);
+          if (rem6 <= EPS) {
+            paths.push({
+              tag: "Si pinchas en General (6,0)",
+              big: "Aún llegas sobrado",
+              desc: "Incluso con un 6,0 en Fase General no necesitas sumar con las específicas."
+            });
+          } else if (wSum === 0) {
+            paths.push({
+              tag: "Si pinchas en General (6,0)",
+              big: "No llegas",
+              desc: "Al no ponderar específicas necesitas mínimo " + fmt(cfgOnly, 2) + " en General."
+            });
+          } else {
+            const mReq6 = rem6 / wSum;
+            if (mReq6 > 10 + EPS) {
+              const minCfg10 = Math.max(cfgFloor, (obj - naBase - 10.0 * wSum) / 0.4);
+              paths.push({
+                tag: "Si pinchas en General (6,0)",
+                big: "No te salva ni un 10",
+                desc: `Tu suelo real en Fase General es ${fmt(minCfg10, 2)} (incluso sacando dos dieces en específicas).`
+              });
+            } else if (mReq6 < 5.0 - EPS) {
+              const oneSpecOk = 5.0 * maxW >= rem6 - EPS;
+              paths.push({
+                tag: "Si pinchas en General (6,0)",
+                big: oneSpecOk ? "Aprobar 1 específica (5,0)" : "Aprobar las 2 (5,0)",
+                desc: "Recuerda que las específicas solo suman a partir del 5,0, pero aprobando ya cubres el hueco."
+              });
+            } else {
+              paths.push({
+                tag: "Si pinchas en General (6,0)",
+                big: `${fmt(mReq6, 2)} en específicas`,
+                desc: `Nota mínima media en ${specLabel()} para salvar el examen si sacas un 6,0 en General.`
+              });
+            }
+          }
+        }
+
+        pathsContainer.innerHTML = paths.map((p) => `
+          <div class="path-card">
+            <div class="tag">${p.tag}</div>
+            <div class="big">${p.big}</div>
+            <div class="desc">${p.desc}</div>
+          </div>
+        `).join("");
+
+        // 3. Modo simulador interactivo
+        simCfgLabel.textContent = fmt(simCfg, 2);
+        const simNa = naBase + 0.4 * simCfg;
+        const passedPau = simCfg >= 4.0 - EPS && simNa >= 5.0 - EPS;
+        const remSim = obj - simNa;
+
+        simNaVal.textContent = fmt(simNa, 2);
+        simNaVal.className = `value ${passedPau ? "" : "bad"}`;
+
+        let barSpecPoints = 0;
+
+        if (!passedPau) {
+          simSpecVal.textContent = "—";
+          simSpecVal.className = "value bad";
+          simMsg.textContent = `Con un ${fmt(simCfg, 2)} en Fase General suspendes la PAU (tu Nota de Acceso es ${fmt(simNa, 2)} y el mínimo es 5,00). Necesitas al menos un ${fmt(cfgFloor, 2)} en General.`;
+        } else if (remSim <= EPS) {
+          simSpecVal.textContent = "0,00";
+          simSpecVal.className = "value good";
+          simMsg.textContent = `¡Objetivo alcanzado solo con la Fase General! Te sobran ${fmt(-remSim, 2)} puntos respecto al corte.`;
+        } else if (wSum === 0) {
+          simSpecVal.textContent = "—";
+          simSpecVal.className = "value bad";
+          simMsg.textContent = `Te faltan ${fmt(remSim, 2)} puntos y no tienes específicas activas. Sube la Fase General hasta ${fmt(cfgOnly, 2)}.`;
+        } else {
+          const mReq = remSim / wSum;
+          if (mReq > 10 + EPS) {
+            const minCfg10 = Math.max(cfgFloor, (obj - naBase - 10.0 * wSum) / 0.4);
+            simSpecVal.textContent = "> 10";
+            simSpecVal.className = "value bad";
+            barSpecPoints = 10.0 * wSum;
+            simMsg.textContent = minCfg10 <= 10 + EPS
+              ? `No llegas ni sacando un 10 en ${specLabel()} (te quedarías en ${fmt(simNa + barSpecPoints, 2)}). Sube la Fase General al menos a ${fmt(minCfg10, 2)}.`
+              : `Incluso con 10 en todo te quedarías en ${fmt(simNa + barSpecPoints, 2)} (por debajo de ${fmt(obj, 3)}).`;
+          } else if (mReq < 5.0 - EPS) {
+            const oneOk = 5.0 * maxW >= remSim - EPS;
+            simSpecVal.textContent = "5,00";
+            simSpecVal.className = "value good";
+            barSpecPoints = oneOk ? 5.0 * maxW : 5.0 * wSum;
+            simMsg.textContent = oneOk
+              ? `Solo necesitas ${fmt(remSim, 2)} puntos extra: aprobando (5,00) una específica de ${fmt(maxW, 1)} ya sumas ${fmt(5.0 * maxW, 2)} y llegas.`
+              : `Necesitas ${fmt(remSim, 2)} puntos extra: aprobando (5,00) ambas específicas ya sumas ${fmt(5.0 * wSum, 2)} y superas el corte.`;
+          } else {
+            simSpecVal.textContent = fmt(mReq, 2);
+            simSpecVal.className = "value";
+            barSpecPoints = remSim;
+            simMsg.textContent = `Con ${fmt(simCfg, 2)} en Fase General necesitas un ${fmt(mReq, 2)} de media en ${specLabel()} para clavar el ${fmt(obj, 3)}.`;
+          }
+        }
+
+        // Barra visual (sobre 14)
+        const naPct = clamp((simNa / 14) * 100, 0, 100);
+        const specPct = clamp((barSpecPoints / 14) * 100, 0, 100 - naPct);
+        const targetPct = clamp((obj / 14) * 100, 0, 99.5);
+        barNa.style.width = `${naPct}%`;
+        barSpec.style.left = `${naPct}%`;
+        barSpec.style.width = `${specPct}%`;
+        barTarget.style.left = `${targetPct}%`;
+        barTargetLabel.textContent = `Objetivo: ${fmt(obj, 3)}`;
+
+        // 4. Caja "Dónde te renta más estudiar"
+        const fgImpact = 0.4 / exams;
+        const ratio = (0.2 / fgImpact).toFixed(1).replace(".0", "").replace(".", ",");
+        tipBox.innerHTML = `<strong>Dónde te renta más estudiar:</strong> subir <strong>+1 punto</strong> en una específica de <strong>0,2</strong> te suma <strong>+0,20</strong> en tu nota final. En cambio, subir +1 punto en una asignatura de la Fase General (${exams} exámenes) solo te suma <strong>+${fmt(fgImpact, 2)}</strong>. Cada hora en una de 0,2 vale <strong>${ratio}× más</strong>.`;
+
+        saveState();
+      }
+
+      // Eventos inputs numéricos y sliders
+      objRange.addEventListener("input", () => {
+        state.obj = clamp(Number(objRange.value), 5, 14);
+        objInput.value = fmt(state.obj, 3);
+        render();
+      });
+
+      objInput.addEventListener("input", () => {
+        const n = parseNum(objInput.value);
+        if (n === null) return;
+        state.obj = clamp(n, 5, 14);
+        objRange.value = state.obj;
+        render();
+      });
+
+      objInput.addEventListener("blur", () => {
+        const n = parseNum(objInput.value);
+        state.obj = n === null ? state.obj : clamp(n, 5, 14);
+        objInput.value = fmt(state.obj, 3);
+        objRange.value = state.obj;
+        render();
+      });
+
+      nmbRange.addEventListener("input", () => {
+        state.nmb = clamp(Number(nmbRange.value), 5, 10);
+        nmbInput.value = fmt(state.nmb, 2);
+        render();
+      });
+
+      nmbInput.addEventListener("input", () => {
+        const n = parseNum(nmbInput.value);
+        if (n === null) return;
+        state.nmb = clamp(n, 5, 10);
+        nmbRange.value = state.nmb;
+        render();
+      });
+
+      nmbInput.addEventListener("blur", () => {
+        const n = parseNum(nmbInput.value);
+        state.nmb = n === null ? state.nmb : clamp(n, 5, 10);
+        nmbInput.value = fmt(state.nmb, 2);
+        nmbRange.value = state.nmb;
+        render();
+      });
+
+      simRange.addEventListener("input", () => {
+        state.simCfg = clamp(Number(simRange.value), 4, 10);
+        render();
+      });
+
+      w1Buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.a = Number(btn.dataset.val);
+          syncControls();
+          render();
+        });
+      });
+
+      w2Buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.b = Number(btn.dataset.val);
+          syncControls();
+          render();
+        });
+      });
+
+      examButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.exams = Number(btn.dataset.val);
+          syncControls();
+          render();
+        });
+      });
+
+      // Botón compartir (compatible con file:// en Safari y con https:// en internet)
+      shareBtn.addEventListener("click", async () => {
+        const wSum = state.a + state.b;
+        const naBase = 0.6 * state.nmb;
+        const maxReachable = naBase + 4.0 + 10.0 * wSum;
+        const xBalanced = (state.obj - naBase) / (0.4 + wSum);
+
+        let text = "";
+        if (state.obj > maxReachable + EPS) {
+          text = `Con mi media de ${fmt(state.nmb, 2)} mi nota techo en la PAU es ${fmt(maxReachable, 3)} (buscando un ${fmt(state.obj, 3)}).`;
+        } else if (wSum === 0 || xBalanced < 5.0 - EPS) {
+          const cfgOnly = Math.max(4.0, (5.0 - naBase) / 0.4, (state.obj - naBase) / 0.4);
+          text = `Para llegar al ${fmt(state.obj, 3)} con un ${fmt(state.nmb, 2)} de media necesito un ${fmt(cfgOnly, 2)} en la Fase General de la PAU.`;
+        } else {
+          text = `Para llegar al ${fmt(state.obj, 3)} con un ${fmt(state.nmb, 2)} de media necesito sacar un ${fmt(xBalanced, 2)} en la PAU.`;
+        }
+
+        if (window.location.protocol.startsWith("http")) {
+          text += `\nCompruébalo aquí: ${window.location.href}`;
+        }
+
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (_) {}
+
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand("copy"); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+
+        shareBtn.textContent = copied ? "¡Copiado! Pégalo en WhatsApp o Instagram" : "No se pudo copiar automáticamente";
+        shareBtn.classList.toggle("copied", copied);
+        setTimeout(() => {
+          shareBtn.textContent = "Compartir mi objetivo";
+          shareBtn.classList.remove("copied");
+        }, 2400);
+      });
+
+      syncControls();
+      render();
+    })();
+  </script>
+</body>
+</html>
